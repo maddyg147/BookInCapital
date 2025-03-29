@@ -1,0 +1,102 @@
+import { pgTable, text, serial, integer, boolean, timestamp, date, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Users table
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  isAdmin: boolean("is_admin").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
+  email: true,
+  name: true,
+  isAdmin: true,
+});
+
+// Properties/listings table
+export const properties = pgTable("properties", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  location: text("location").notNull(),
+  price: integer("price").notNull(),
+  images: text("images").array().notNull(),
+  bedrooms: integer("bedrooms").notNull(),
+  bathrooms: integer("bathrooms").notNull(),
+  maxGuests: integer("max_guests").notNull(),
+  amenities: text("amenities").array(),
+  categories: text("categories").array(),
+  rating: integer("rating"),
+  reviewCount: integer("review_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertPropertySchema = createInsertSchema(properties).pick({
+  title: true,
+  description: true,
+  location: true,
+  price: true,
+  images: true,
+  bedrooms: true,
+  bathrooms: true,
+  maxGuests: true,
+  amenities: true,
+  categories: true,
+});
+
+// Bookings table
+export const bookings = pgTable("bookings", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  propertyId: integer("property_id").notNull(),
+  checkIn: date("check_in").notNull(),
+  checkOut: date("check_out").notNull(),
+  guests: integer("guests").notNull(),
+  totalPrice: integer("total_price").notNull(),
+  status: text("status").notNull().default("pending"), // pending, confirmed, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertBookingSchema = createInsertSchema(bookings).pick({
+  userId: true,
+  propertyId: true,
+  checkIn: true,
+  checkOut: true,
+  guests: true,
+  totalPrice: true,
+});
+
+// Categories table for property categories/types
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  icon: text("icon").notNull(),
+  active: boolean("active").default(true),
+});
+
+export const insertCategorySchema = createInsertSchema(categories).pick({
+  name: true,
+  icon: true,
+  active: true,
+});
+
+// Type definitions
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type Property = typeof properties.$inferSelect;
+export type InsertProperty = z.infer<typeof insertPropertySchema>;
+
+export type Booking = typeof bookings.$inferSelect;
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
+
+export type Category = typeof categories.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;

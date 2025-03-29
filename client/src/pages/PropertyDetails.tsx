@@ -1,0 +1,79 @@
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'wouter';
+import { Property } from '@shared/schema';
+import PropertyGallery from '@/components/property/PropertyGallery';
+import PropertyDetailsComponent from '@/components/property/PropertyDetails';
+import BookingForm from '@/components/property/BookingForm';
+import { Skeleton } from '@/components/ui/skeleton';
+import { AlertTriangle } from 'lucide-react';
+
+const PropertyDetails = () => {
+  const { id } = useParams();
+  const propertyId = parseInt(id);
+
+  const { data: property, isLoading, error } = useQuery<Property>({
+    queryKey: [`/api/properties/${propertyId}`],
+    enabled: !isNaN(propertyId),
+  });
+
+  // Handle invalid property ID
+  if (isNaN(propertyId)) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <AlertTriangle className="mx-auto h-12 w-12 text-amber-500 mb-4" />
+        <h1 className="text-2xl font-bold mb-4">Invalid Property ID</h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          The property ID you're trying to view is invalid.
+        </p>
+      </div>
+    );
+  }
+
+  // Handle loading state
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex flex-col md:flex-row gap-8">
+          <div className="flex-1">
+            <Skeleton className="h-80 w-full rounded-xl" />
+            <div className="mt-6 space-y-4">
+              <Skeleton className="h-8 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+          </div>
+          <div className="md:w-80 flex-shrink-0">
+            <Skeleton className="h-96 w-full rounded-xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle error state
+  if (error || !property) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <AlertTriangle className="mx-auto h-12 w-12 text-amber-500 mb-4" />
+        <h1 className="text-2xl font-bold mb-4">Property Not Found</h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          We couldn't find the property you're looking for.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto">
+      <PropertyGallery images={property.images} title={property.title} />
+      
+      <div className="flex flex-col md:flex-row gap-8 px-4 md:px-6 pb-12">
+        <PropertyDetailsComponent property={property} />
+        <BookingForm property={property} />
+      </div>
+    </div>
+  );
+};
+
+export default PropertyDetails;

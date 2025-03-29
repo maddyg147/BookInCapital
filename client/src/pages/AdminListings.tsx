@@ -1,0 +1,187 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import AdminLayout from '@/components/admin/AdminLayout';
+import ListingForm from '@/components/admin/ListingForm';
+import { apiRequest } from '@/lib/queryClient';
+import { Property } from '@shared/schema';
+import { useToast } from '@/hooks/use-toast';
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from '@/components/ui/table';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle 
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { AlertTriangle, Edit, Trash2, Plus } from 'lucide-react';
+
+const AdminListings = () => {
+  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isCreateMode, setIsCreateMode] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: properties, isLoading, error } = useQuery<Property[]>({
+    queryKey: ['/api/properties'],
+  });
+
+  const { mutate: deleteProperty, isPending: isDeleting } = useMutation({
+    mutationFn: async (id: number) => {
+      return apiRequest('DELETE', `/api/properties/${id}`, undefined);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/properties'] });
+      toast({
+        title: 'Property deleted',
+        description: 'The property has been successfully removed.',
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to delete property',
+        variant: 'destructive',
+      });
+    }
+  });
+
+  const handleEdit = (property: Property) => {
+    setSelectedProperty(property);
+    setIsCreateMode(false);
+    setIsDialogOpen(true);
+  };
+
+  const handleCreate = () => {
+    setSelectedProperty(null);
+    setIsCreateMode(true);
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    if (window.confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
+      deleteProperty(id);
+    }
+  };
+
+  const handleFormSuccess = () => {
+    setIsDialogOpen(false);
+  };
+
+  return (
+    <AdminLayout title="Manage Listings">
+      <div className="p-6">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-semibold">All Properties</h2>
+          <Button onClick={handleCreate}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add New Property
+          </Button>
+        </div>
+
+        {error ? (
+          <div className="bg-red-50 dark:bg-red-900/10 p-6 rounded-lg text-center">
+            <AlertTriangle className="mx-auto h-10 w-10 text-red-500 mb-4" />
+            <h3 className="text-lg font-medium mb-2">Failed to load properties</h3>
+            <p className="text-gray-500 dark:text-gray-400">
+              {error instanceof Error ? error.message : 'An unknown error occurred'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Bedrooms</TableHead>
+                  <TableHead>Bathrooms</TableHead>
+                  <TableHead>Max Guests</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  // Loading skeleton
+                  Array(5).fill(0).map((_, index) => (
+                    <TableRow key={index}>
+                      {Array(8).fill(0).map((_, cellIndex) => (
+                        <TableCell key={cellIndex}>
+                          <Skeleton className="h-6 w-full" />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : properties && properties.length > 0 ? (
+                  properties.map((property) => (
+                    <TableRow key={property.id}>
+                      <TableCell>{property.id}</TableCell>
+                      <TableCell className="font-medium">{property.title}</TableCell>
+                      <TableCell>{property.location}</TableCell>
+                      <TableCell>${property.price}</TableCell>
+                      <TableCell>{property.bedrooms}</TableCell>
+                      <TableCell>{property.bathrooms}</TableCell>
+                      <TableCell>{property.maxGuests}</TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => handleEdit(property)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            onClick={() => handleDelete(property.id)}
+                            disabled={isDeleting}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center py-8">
+                      <p className="text-gray-500 dark:text-gray-400">No properties found</p>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+
+      {/* Edit/Create Property Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>
+              {isCreateMode ? 'Add New Property' : 'Edit Property'}
+            </DialogTitle>
+          </DialogHeader>
+          <ListingForm 
+            property={selectedProperty || undefined}
+            onSuccess={handleFormSuccess}
+          />
+        </DialogContent>
+      </Dialog>
+    </AdminLayout>
+  );
+};
+
+export default AdminListings;
