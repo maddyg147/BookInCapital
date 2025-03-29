@@ -101,17 +101,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Please provide username and password" });
       }
 
+      console.log(`Login attempt for username: ${username}`);
       const user = await storage.getUserByUsername(username);
       if (!user) {
+        console.log(`User not found: ${username}`);
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
+      console.log(`Found user: ${user.username}, ${user.id}, Admin: ${user.isAdmin}`);
+      console.log(`Comparing password hash: ${password.length} chars with stored hash: ${user.password.substring(0, 10)}...`);
+      
       const isMatch = await bcrypt.compare(password, user.password);
+      console.log(`Password match result: ${isMatch}`);
+      
       if (!isMatch) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
       req.session.userId = user.id;
+      console.log(`Login successful. Session set with userId: ${user.id}`);
 
       res.status(200).json({
         id: user.id,
@@ -121,6 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isAdmin: user.isAdmin,
       });
     } catch (error) {
+      console.error("Login error:", error);
       res.status(500).json({ message: "Server error" });
     }
   });
