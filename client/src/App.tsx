@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { SearchProvider } from "./context/SearchContext";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -14,6 +15,7 @@ import Admin from "./pages/Admin";
 import AdminListings from "./pages/AdminListings";
 import AdminBookings from "./pages/AdminBookings";
 import AuthModal from "./components/auth/AuthModal";
+import SearchModal from "./components/search/SearchModal";
 import { toast } from "@/hooks/use-toast";
 
 // Protected route component for admin-only access
@@ -62,28 +64,31 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-grow">
-              <Switch>
-                <Route path="/" component={Home} />
-                <Route path="/property/:id" component={PropertyDetails} />
-                <Route path="/admin">
-                  {(params) => <ProtectedAdminRoute component={Admin} params={params} />}
-                </Route>
-                <Route path="/admin/listings">
-                  {(params) => <ProtectedAdminRoute component={AdminListings} params={params} />}
-                </Route>
-                <Route path="/admin/bookings">
-                  {(params) => <ProtectedAdminRoute component={AdminBookings} params={params} />}
-                </Route>
-                <Route component={NotFound} />
-              </Switch>
-            </main>
-            <Footer />
-            <AuthModal />
-            <Toaster />
-          </div>
+          <SearchProvider>
+            <div className="flex flex-col min-h-screen">
+              <Header />
+              <main className="flex-grow">
+                <Switch>
+                  <Route path="/" component={Home} />
+                  <Route path="/property/:id" component={PropertyDetails} />
+                  <Route path="/admin">
+                    {(params) => <ProtectedAdminRoute component={Admin} params={params} />}
+                  </Route>
+                  <Route path="/admin/listings">
+                    {(params) => <ProtectedAdminRoute component={AdminListings} params={params} />}
+                  </Route>
+                  <Route path="/admin/bookings">
+                    {(params) => <ProtectedAdminRoute component={AdminBookings} params={params} />}
+                  </Route>
+                  <Route component={NotFound} />
+                </Switch>
+              </main>
+              <Footer />
+              <AuthModal />
+              <SearchModal />
+              <Toaster />
+            </div>
+          </SearchProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

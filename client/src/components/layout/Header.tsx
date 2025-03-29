@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon, Menu, User, Globe } from "lucide-react";
+import SearchBar from '@/components/search/SearchBar';
 
 const Header = () => {
   const { theme, setTheme, isDarkMode } = useTheme();
@@ -57,31 +58,7 @@ const Header = () => {
 
           {/* Search Bar (Desktop) - Centered */}
           <div className="hidden md:block search-bar-wrapper">
-            <div className="flex items-center h-12 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
-              <button 
-                className="h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                onClick={() => {}} // This would be connected to a destination search modal
-              >
-                Anywhere
-              </button>
-              <button 
-                className="h-full px-4 font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                onClick={() => {}} // This would be connected to a date picker
-              >
-                Any week
-              </button>
-              <button 
-                className="h-full pl-4 pr-2 rounded-r-full flex items-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                onClick={() => {}} // This would be connected to a guests selector
-              >
-                <span className="text-sm text-gray-500 dark:text-gray-400 font-normal">Add guests</span>
-                <div className="ml-2 bg-gray-800 dark:bg-gray-700 p-2 rounded-full text-white">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
-              </button>
-            </div>
+            <SearchBar />
           </div>
 
           {/* Right navigation */}
@@ -176,24 +153,7 @@ const Header = () => {
 
       {/* Mobile search bar (appears when scrolled) */}
       <div className={`md:hidden ${isScrolled ? 'block' : 'hidden'} sticky top-20 z-40 bg-white dark:bg-gray-900 px-4 py-3 shadow-sm`}>
-        <button 
-          className="w-full flex items-center rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-sm hover:shadow-md transition"
-          onClick={() => {}} // This would open a mobile search modal
-        >
-          <svg className="h-4 w-4 text-gray-800 dark:text-gray-200 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <div className="flex flex-col items-start">
-            <span className="text-sm font-medium">Where to?</span>
-            <div className="flex text-xs text-gray-500 dark:text-gray-400">
-              <span>Anywhere</span>
-              <span className="mx-1">·</span>
-              <span>Any week</span>
-              <span className="mx-1">·</span>
-              <span>Add guests</span>
-            </div>
-          </div>
-        </button>
+        <SearchBar mobile />
       </div>
     </header>
   );
