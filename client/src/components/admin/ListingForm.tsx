@@ -159,12 +159,19 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
     form.setValue('images', newImages);
   };
 
+  // Check for directAdmin parameter in URL
+  const currentUrl = window.location.href;
+  const hasDirectAdmin = currentUrl.includes('directAdmin=true');
+  
   const { mutate: saveProperty, isPending } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
+      // Add directAdmin parameter if it exists in the current URL
+      const directAdminParam = hasDirectAdmin ? '?directAdmin=true' : '';
+      
       if (isEditing) {
-        return apiRequest('PUT', `/api/properties/${property.id}`, data);
+        return apiRequest('PUT', `/api/properties/${property.id}${directAdminParam}`, data);
       } else {
-        return apiRequest('POST', '/api/properties', data);
+        return apiRequest('POST', `/api/properties${directAdminParam}`, data);
       }
     },
     onSuccess: () => {
@@ -178,7 +185,8 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
       if (onSuccess) {
         onSuccess();
       } else {
-        navigate('/admin/listings');
+        // Maintain the directAdmin parameter when navigating
+        navigate(hasDirectAdmin ? '/admin/listings?directAdmin=true' : '/admin/listings');
       }
     },
     onError: (error) => {
@@ -503,7 +511,7 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
           <Button 
             type="button" 
             variant="outline" 
-            onClick={() => navigate('/admin/listings')}
+            onClick={() => navigate(hasDirectAdmin ? '/admin/listings?directAdmin=true' : '/admin/listings')}
           >
             Cancel
           </Button>
