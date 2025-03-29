@@ -44,8 +44,8 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
 
   return (
     <div className="border-b border-gray-200 dark:border-gray-800 pt-6 pb-4">
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-8">
-        <div className="relative flex items-center">
+      <div className="content-wrapper">
+        <div className="relative flex items-center justify-between">
           {/* Left shadow gradient */}
           {showLeftShadow && (
             <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-white dark:from-gray-900 to-transparent z-10"></div>
@@ -53,12 +53,12 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
           
           <div 
             ref={scrollContainerRef}
-            className="flex space-x-10 overflow-x-auto scrollbar-hide py-2 flex-1"
+            className="flex space-x-8 overflow-x-auto scrollbar-hide py-2 flex-1 px-1"
           >
             {isLoading ? (
               // Skeleton loading state
               Array(8).fill(0).map((_, index) => (
-                <div key={index} className="flex flex-col items-center min-w-[56px] space-y-2">
+                <div key={index} className="flex flex-col items-center min-w-[72px] space-y-2">
                   <Skeleton className="h-7 w-7 rounded-full" />
                   <Skeleton className="h-3 w-16" />
                 </div>
@@ -68,7 +68,7 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
               categories?.map((category) => (
                 <button
                   key={category.id}
-                  className={`flex flex-col items-center min-w-[56px] space-y-2 category-item ${
+                  className={`flex flex-col items-center min-w-[72px] space-y-2 category-item ${
                     selectedCategory === category.name.toLowerCase() 
                       ? 'opacity-100 border-b-2 border-black dark:border-white pb-2' 
                       : ''
@@ -93,7 +93,11 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
           
           {/* Filter button */}
           <div className="flex-shrink-0 ml-4 z-20">
-            <Button variant="outline" className="flex items-center space-x-2 rounded-xl h-[42px] border border-gray-300 dark:border-gray-700">
+            <Button 
+              variant="outline" 
+              className="flex items-center space-x-2 rounded-xl h-[42px] border border-gray-300 dark:border-gray-700 hover:shadow-md"
+              onClick={() => {}} // Would open a filter modal
+            >
               <SlidersHorizontal className="h-4 w-4" />
               <span className="text-sm font-medium">Filters</span>
             </Button>

@@ -8,7 +8,7 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-white dark:bg-gray-900 text-foreground;
   }
 }
 
@@ -59,5 +59,15 @@
   /* Category icons improved visibility */
   .category-icon {
     @apply bg-white border border-gray-200 dark:border-gray-700 rounded-full p-1;
+  }
+
+  /* Fix for search bar centering */
+  .search-bar-wrapper {
+    @apply absolute left-1/2 transform -translate-x-1/2 z-10;
+  }
+  
+  /* Fix for content centering */
+  .content-wrapper {
+    @apply max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8;
   }
 }
