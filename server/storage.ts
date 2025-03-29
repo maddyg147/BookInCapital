@@ -60,14 +60,18 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleData() {
-    // Create admin user
-    this.createUser({
+    // Create admin user (with direct insertion to bypass async)
+    const adminId = this.currentUserId++;
+    const adminUser: User = {
+      id: adminId,
       username: "admin",
       password: "$2a$10$Ht5d1NtI5VDYTCcVeF38nubLPOkdMHMPCn8g1pVEjW5WZTTFJoHLW", // "password"
       email: "admin@bookcapital.com",
       name: "Admin User",
-      isAdmin: true
-    });
+      isAdmin: true,
+      createdAt: new Date()
+    };
+    this.users.set(adminId, adminUser);
     
     // Create sample categories
     const categoryData = [
