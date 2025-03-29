@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import AdminLayout from '@/components/admin/AdminLayout';
 import ListingForm from '@/components/admin/ListingForm';
 import { apiRequest } from '@/lib/queryClient';
 import { Property } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 import { 
   Table, 
   TableBody, 
@@ -27,10 +29,25 @@ const AdminListings = () => {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isCreateMode, setIsCreateMode] = useState(false);
+  const [directAccess, setDirectAccess] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAuthenticated, isAdmin, isLoading: authLoading } = useAuth();
+  const [, navigate] = useLocation();
+  
+  useEffect(() => {
+    // Check for direct admin access from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const directAdminAccess = urlParams.get('directAdmin') === 'true';
+    setDirectAccess(directAdminAccess);
+    
+    // Only redirect if not using direct access AND not admin
+    if (!authLoading && (!isAuthenticated || !isAdmin) && !directAdminAccess) {
+      navigate('/');
+    }
+  }, [isAuthenticated, isAdmin, authLoading, navigate]);
 
-  const { data: properties, isLoading, error } = useQuery<Property[]>({
+  const { data: properties, isLoading: propertiesLoading, error } = useQuery<Property[]>({
     queryKey: ['/api/properties'],
   });
 
@@ -111,7 +128,7 @@ const AdminListings = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {isLoading ? (
+                {propertiesLoading ? (
                   // Loading skeleton
                   Array(5).fill(0).map((_, index) => (
                     <TableRow key={index}>

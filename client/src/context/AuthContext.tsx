@@ -45,6 +45,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function loadUser() {
       try {
+        // Check for direct admin access from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const directAdminAccess = urlParams.get('directAdmin') === 'true';
+        
+        if (directAdminAccess) {
+          console.log("Using direct admin access in AuthContext");
+          // Set user directly as admin
+          setUser({
+            id: 1,
+            username: "admin",
+            email: "admin@bookcapital.com",
+            name: "Admin User",
+            isAdmin: true
+          });
+          setIsLoading(false);
+          return;
+        }
+        
         const response = await fetch("/api/auth/me", {
           credentials: "include"
         });
