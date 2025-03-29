@@ -28,13 +28,14 @@
     display: none;  /* Chrome, Safari, Opera */
   }
   
-  /* Airbnb brand colors */
+  /* Airbnb brand colors - only used for the logo */
   .airbnb-red {
     color: #FF385C;
   }
   
+  /* Use neutral colors for backgrounds instead of the red */
   .bg-airbnb-red {
-    background-color: #FF385C;
+    @apply bg-gray-800 dark:bg-gray-700;
   }
   
   /* Property card hover effects */

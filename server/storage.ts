@@ -76,7 +76,17 @@ export class MemStorage implements IStorage {
       { name: "Tiny homes", icon: "https://a0.muscache.com/pictures/c0a24c04-ce1f-490c-833f-987613930eca.jpg", active: true },
       { name: "Cabins", icon: "https://a0.muscache.com/pictures/732edad8-3ae0-49a8-a451-29a8010dcc0c.jpg", active: true },
       { name: "Lakefront", icon: "https://a0.muscache.com/pictures/677a041d-7264-4c45-bb72-52bff21eb6e8.jpg", active: true },
-      { name: "Beach", icon: "https://a0.muscache.com/pictures/10ce1091-c854-40f3-a2fb-defc2995bcaf.jpg", active: true }
+      { name: "Beach", icon: "https://a0.muscache.com/pictures/10ce1091-c854-40f3-a2fb-defc2995bcaf.jpg", active: true },
+      { name: "Islands", icon: "https://a0.muscache.com/pictures/8e507f16-4943-4be9-b707-59bd38d56309.jpg", active: true },
+      { name: "Design", icon: "https://a0.muscache.com/pictures/50861fca-582c-4bcc-89d3-857fb7ca6528.jpg", active: true },
+      { name: "Arctic", icon: "https://a0.muscache.com/pictures/8b44f770-7156-4c7b-b4d3-d92549c8652f.jpg", active: true },
+      { name: "Countryside", icon: "https://a0.muscache.com/pictures/6ad4bd95-f086-437d-97e3-14d12155ddfe.jpg", active: true },
+      { name: "Boats", icon: "https://a0.muscache.com/pictures/687a8682-68b3-4f21-8d71-3c3aef6c1110.jpg", active: true },
+      { name: "Castles", icon: "https://a0.muscache.com/pictures/1b6a8b70-a3b6-48b5-88e1-2243d9172c06.jpg", active: true },
+      { name: "Luxe", icon: "https://a0.muscache.com/pictures/c8e2ed05-c666-47b6-99fc-4cb6edcde6b4.jpg", active: true },
+      { name: "Treehouses", icon: "https://a0.muscache.com/pictures/4d4a4eba-c7e4-43eb-9ce2-95e1d200d10e.jpg", active: true },
+      { name: "Mansions", icon: "https://a0.muscache.com/pictures/78ba8486-6ba6-4a43-a56d-f556189193da.jpg", active: true },
+      { name: "Historical homes", icon: "https://a0.muscache.com/pictures/33dd714a-7b4a-4654-aaf0-f58ea887a688.jpg", active: true }
     ];
     
     categoryData.forEach(cat => this.createCategory(cat));
@@ -97,7 +107,7 @@ export class MemStorage implements IStorage {
         bathrooms: 3,
         maxGuests: 8,
         amenities: ["Wifi", "Kitchen", "TV", "Pool", "Free parking", "Air conditioning"],
-        categories: ["Amazing views", "Luxury"]
+        categories: ["Amazing views", "Luxe"]
       },
       {
         title: "Luxury Mountain Retreat",
@@ -146,6 +156,102 @@ export class MemStorage implements IStorage {
         maxGuests: 2,
         amenities: ["Wifi", "Kitchen", "Fireplace", "BBQ grill", "Forest view"],
         categories: ["Cabins", "Tiny homes"]
+      },
+      {
+        title: "Italian Countryside Villa",
+        description: "Experience the charm of Tuscany in this beautifully restored historic villa, featuring original stonework, panoramic vineyard views, and a private pool. Perfect for large family gatherings.",
+        location: "Tuscany, Italy",
+        price: 520,
+        images: [
+          "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1533106418989-88406c7cc8ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1542928658-22251e208ac1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+        ],
+        bedrooms: 6,
+        bathrooms: 4,
+        maxGuests: 12,
+        amenities: ["Wifi", "Kitchen", "Pool", "Garden", "Vineyard", "Fireplace"],
+        categories: ["Countryside", "Mansions"]
+      },
+      {
+        title: "Treehouse Retreat",
+        description: "Live among the trees in this architectural marvel. This unique treehouse offers a perfect blend of rustic charm and modern amenities, with stunning forest views from every window.",
+        location: "Portland, Oregon",
+        price: 245,
+        images: [
+          "https://images.unsplash.com/photo-1488462237308-ecaa28b729d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1542718610-a1d656d1884c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+        ],
+        bedrooms: 1,
+        bathrooms: 1,
+        maxGuests: 3,
+        amenities: ["Wifi", "Kitchen", "Forest view", "Unique architecture", "Outdoor shower"],
+        categories: ["Treehouses", "OMG!"]
+      },
+      {
+        title: "Historic Castle",
+        description: "Step back in time with a stay in this authentic 16th-century castle. Featuring period furniture, stone spiral staircases, and panoramic views of the countryside from the turret.",
+        location: "Edinburgh, Scotland",
+        price: 680,
+        images: [
+          "https://images.unsplash.com/photo-1573548842355-73bb50e12519?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1583777241030-dafe21a7abc1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+        ],
+        bedrooms: 5,
+        bathrooms: 3,
+        maxGuests: 10,
+        amenities: ["Wifi", "Kitchen", "Fireplace", "Garden", "Historic features"],
+        categories: ["Castles", "Historical homes"]
+      },
+      {
+        title: "Luxury Yacht",
+        description: "Experience life on the water in this sleek, modern yacht. Anchor in secluded bays, enjoy sunset dinners on deck, and fall asleep to the gentle rocking of the waves.",
+        location: "Miami, Florida",
+        price: 550,
+        images: [
+          "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1589974723614-7e7b9b9d9b95?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1581672940804-9e646a7a3250?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+        ],
+        bedrooms: 3,
+        bathrooms: 2,
+        maxGuests: 6,
+        amenities: ["Wifi", "Kitchen", "Deck", "Water activities", "Captain optional"],
+        categories: ["Boats", "Luxe"]
+      },
+      {
+        title: "Arctic Glass Igloo",
+        description: "Watch the northern lights from the comfort of your bed in this glass-domed igloo. Includes heated floors, private bathroom, and unobstructed views of the Arctic sky.",
+        location: "Rovaniemi, Finland",
+        price: 310,
+        images: [
+          "https://images.unsplash.com/photo-1551574439-3c156431b9ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1549221440-69e3b5e1a5ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1518466088889-bbe751d6e8e6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+        ],
+        bedrooms: 1,
+        bathrooms: 1,
+        maxGuests: 2,
+        amenities: ["Heated floors", "Glass ceiling", "Northern lights viewing", "Restaurant nearby"],
+        categories: ["Arctic", "OMG!"]
+      },
+      {
+        title: "Desert Adobe Retreat",
+        description: "Find peace in this architect-designed adobe house set in the beautiful Sonoran Desert. Features a private pool, outdoor fireplace, and stunning sunrise and sunset views.",
+        location: "Sedona, Arizona",
+        price: 290,
+        images: [
+          "https://images.unsplash.com/photo-1582971312822-757cc2a71d1f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1519408135899-9c2fc0f9505b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+          "https://images.unsplash.com/photo-1571401835393-8c5f35328320?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+        ],
+        bedrooms: 2,
+        bathrooms: 2,
+        maxGuests: 4,
+        amenities: ["Wifi", "Kitchen", "Pool", "Desert views", "Outdoor fireplace"],
+        categories: ["Design", "Amazing views"]
       }
     ];
     

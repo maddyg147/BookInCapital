@@ -75,7 +75,7 @@ const Header = () => {
                 onClick={() => {}} // This would be connected to a guests selector
               >
                 <span className="text-sm text-gray-500 dark:text-gray-400 font-normal">Add guests</span>
-                <div className="ml-2 bg-[#FF385C] p-2 rounded-full text-white">
+                <div className="ml-2 bg-gray-800 dark:bg-gray-700 p-2 rounded-full text-white">
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -180,7 +180,7 @@ const Header = () => {
           className="w-full flex items-center rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-sm hover:shadow-md transition"
           onClick={() => {}} // This would open a mobile search modal
         >
-          <svg className="h-4 w-4 text-[#FF385C] mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg className="h-4 w-4 text-gray-800 dark:text-gray-200 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <div className="flex flex-col items-start">
