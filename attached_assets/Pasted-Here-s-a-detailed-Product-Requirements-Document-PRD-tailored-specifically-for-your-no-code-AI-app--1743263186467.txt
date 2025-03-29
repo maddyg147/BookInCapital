@@ -1,0 +1,161 @@
+Here's a detailed Product Requirements Document (PRD) tailored specifically for your no-code/AI app developer to create "Book In Capital," an Airbnb-like web application with the specified customizations:
+
+📌 Product Requirements Document (PRD)
+Project Name: Book In Capital
+Prepared for: No-Code/AI App Developer
+Prepared by: [Your Name]
+Date: [Today's Date]
+📌 1. Overview & Objective
+
+Objective:
+Create a fully functional, visually identical replica of Airbnb's web application named "Book In Capital", with specific customizations:
+
+Single host model (no host profiles, only one host: "Book In Capital").
+Admin panel for centralized management of listings.
+Exact Airbnb-like user interface and functionality (homepage, carousel, listing management, booking flow).
+📌 2. Target Audience
+Travelers and guests looking for short-term rentals.
+Admin (you) managing listings and bookings.
+📌 3. Core Features & Functionalities
+✅ 3.1 User Interface & Experience
+
+Homepage:
+
+Exact Airbnb-style homepage layout.
+Search bar functionality (location, dates, guests).
+Carousel showcasing featured listings.
+Categories and filters identical to Airbnb.
+
+Listing Page:
+
+Detailed listing view (photos carousel, amenities, description, pricing, availability calendar).
+Booking functionality (date selection, guest count, price calculation, booking confirmation).
+
+Booking Flow:
+
+Airbnb-like booking process (select dates, guests, confirm booking, payment integration).
+Booking confirmation page and email notifications.
+
+User Authentication:
+
+User sign-up/login via email, Google, Facebook, Apple (similar to Airbnb).
+User profile management (view/edit bookings, personal details).
+✅ 3.2 Admin Panel (Custom Requirement)
+
+Centralized Listing Management:
+
+Create, edit, delete listings.
+Upload and manage images, descriptions, amenities, pricing, availability calendars.
+Manage bookings (view, confirm, cancel, refund).
+
+Dashboard:
+
+Overview of bookings, revenue, occupancy rates.
+Analytics and reporting (basic metrics: bookings, revenue, popular listings).
+
+User Management:
+
+View and manage user accounts (guests only, no hosts).
+✅ 3.3 Single Host Model (Custom Requirement)
+No host registration or profiles.
+All listings managed centrally by admin under the single host identity: "Book In Capital".
+✅ 3.4 Dark Theme Switcher (Custom Requirement) (Newly Added)
+Toggle Switch:
+Provide a clearly visible toggle switch/button in the header or user profile menu to switch between Light Mode and Dark Mode.
+Persist user preference across sessions (store preference in user profile or browser local storage).
+Design Consistency:
+Dark theme colors and UI elements should be carefully designed to maintain readability, accessibility, and visual appeal.
+Ensure all pages, components, and UI elements (homepage, listings, booking flow, admin panel) fully support both themes seamlessly.
+Automatic Detection (Optional Enhancement):
+Optionally detect user's system preference (OS-level dark mode) and automatically apply the corresponding theme on first visit.
+
+📌 4. Technical Requirements (No-Code/AI Platform)
+
+Platform:
+
+Recommended no-code platforms: Bubble.io, Webflow + Memberstack, Softr, Glide, or Framer.
+AI-assisted development tools: Abacus.AI, FlutterFlow, or similar.
+
+Database:
+
+Listings database (images, descriptions, pricing, availability).
+User database (authentication, bookings history).
+Bookings database (dates, guests, payments, status).
+
+Integrations:
+
+Payment gateway integration (Stripe, PayPal).
+Email notifications (SendGrid, Mailchimp, or similar).
+Google Maps API integration for location and map views.
+
+Responsive Design:
+
+Fully responsive across desktop, tablet, and mobile devices.
+📌 5. Design & Branding
+
+Visual Design:
+
+Exact Airbnb UI/UX design (colors, typography, layout, interactions).
+Replace Airbnb branding with "Book In Capital" branding (logo, favicon, brand colors).
+
+Branding Assets:
+
+Logo and favicon provided by client.
+Consistent branding across all pages and communications.
+📌 6. Security & Compliance
+
+Data Security:
+
+Secure user authentication and data encryption.
+GDPR compliance for user data handling.
+
+Payment Security:
+
+PCI compliance via secure payment gateway integration.
+📌 7. Testing & Quality Assurance
+
+Functional Testing:
+
+End-to-end testing of booking flow, listing management, user authentication.
+Cross-browser and cross-device compatibility testing.
+
+Performance Testing:
+
+Page load speed optimization.
+Scalability testing for increased user traffic.
+📌 8. Deployment & Maintenance
+
+Deployment:
+
+Hosting on reliable cloud infrastructure (AWS, Google Cloud, Bubble.io hosting, etc.).
+Domain setup and SSL certificate installation.
+
+Maintenance:
+
+Regular backups and updates.
+Ongoing support for bug fixes and improvements.
+📌 9. Timeline & Milestones
+Milestone	Description	Estimated Timeline
+1	Project Kick-off & Requirements Finalization	Week 1
+2	UI/UX Design & Branding Implementation	Week 2-3
+3	Admin Panel & Database Setup	Week 4
+4	Core Functionality Development (Listings, Booking Flow)	Week 5-6
+5	Integrations (Payments, Emails, Maps)	Week 7
+6	Testing & QA	Week 8
+7	Deployment & Launch	Week 9
+📌 10. Success Metrics
+Seamless user experience identical to Airbnb.
+Efficient admin management of listings and bookings.
+High user satisfaction and booking conversion rates.
+📌 11. Future Enhancements (Optional)
+AI-powered recommendations for listings.
+Chatbot integration for customer support.
+Loyalty programs and discounts.
+📌 12. Assumptions & Dependencies
+Client provides branding assets (logo, favicon).
+Client provides payment gateway account details.
+Client responsible for domain registration and hosting costs.
+📌 13. Next Steps
+Approval of PRD by client.
+Selection of no-code/AI platform.
+Project kick-off meeting to finalize details and timelines.
