@@ -28,13 +28,13 @@ const Home = () => {
   };
 
   return (
-    <>
+    <div className="min-h-screen">
       <CategoryFilter
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="max-w-[1440px] mx-auto px-6 lg:px-8 py-8">
         {error ? (
           <div className="text-center py-12">
             <AlertTriangle className="mx-auto h-12 w-12 text-amber-500 mb-4" />
@@ -45,7 +45,7 @@ const Home = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8 mb-8">
               {isLoading ? (
                 // Show skeletons while loading
                 Array(8).fill(0).map((_, index) => (
@@ -75,7 +75,7 @@ const Home = () => {
               <div className="flex justify-center my-10">
                 <Button 
                   onClick={showMoreProperties} 
-                  className="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-lg transition"
+                  className="bg-[#FF385C] hover:bg-[#E31C5F] text-white font-medium py-3 px-6 rounded-lg transition"
                 >
                   Show more properties
                 </Button>
@@ -84,7 +84,7 @@ const Home = () => {
           </>
         )}
       </div>
-    </>
+    </div>
   );
 };
 

@@ -19,23 +19,6 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
     queryKey: ['/api/categories'],
   });
 
-  // Sample category data for initial development
-  const fallbackCategories = [
-    { id: 1, name: 'OMG!', icon: 'https://a0.muscache.com/pictures/c5a4f6fc-c92c-4ae8-87dd-57f1ff1b89a6.jpg', active: true },
-    { id: 2, name: 'Amazing views', icon: 'https://a0.muscache.com/pictures/3b1eb541-46d9-4bef-abc4-c37d77e3c21b.jpg', active: true },
-    { id: 3, name: 'Tiny homes', icon: 'https://a0.muscache.com/pictures/c0a24c04-ce1f-490c-833f-987613930eca.jpg', active: true },
-    { id: 4, name: 'Cabins', icon: 'https://a0.muscache.com/pictures/732edad8-3ae0-49a8-a451-29a8010dcc0c.jpg', active: true },
-    { id: 5, name: 'Lakefront', icon: 'https://a0.muscache.com/pictures/677a041d-7264-4c45-bb72-52bff21eb6e8.jpg', active: true },
-    { id: 6, name: 'Islands', icon: 'https://a0.muscache.com/pictures/8e507f16-4943-4be9-b707-59bd38d56309.jpg', active: true },
-    { id: 7, name: 'Beach', icon: 'https://a0.muscache.com/pictures/10ce1091-c854-40f3-a2fb-defc2995bcaf.jpg', active: true },
-    { id: 8, name: 'Design', icon: 'https://a0.muscache.com/pictures/50861fca-582c-4bcc-89d3-857fb7ca6528.jpg', active: true },
-    { id: 9, name: 'Arctic', icon: 'https://a0.muscache.com/pictures/8b44f770-7156-4c7b-b4d3-d92549c8652f.jpg', active: true },
-    { id: 10, name: 'B&Bs', icon: 'https://a0.muscache.com/pictures/5ed8f7c7-2e1f-43a8-9a39-4edfc81a3325.jpg', active: true },
-    { id: 11, name: 'Countryside', icon: 'https://a0.muscache.com/pictures/6ad4bd95-f086-437d-97e3-14d12155ddfe.jpg', active: true },
-  ];
-
-  const displayCategories = categories || fallbackCategories;
-  
   // Handle scroll shadows
   const handleScroll = () => {
     if (scrollContainerRef.current) {
@@ -60,45 +43,57 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
   }
 
   return (
-    <div className="border-b border-gray-200 dark:border-gray-800">
-      <div className="container mx-auto px-4">
-        <div className="relative">
+    <div className="border-b border-gray-200 dark:border-gray-800 pt-6 pb-4">
+      <div className="max-w-[1440px] mx-auto px-6 lg:px-8">
+        <div className="relative flex items-center">
+          {/* Left shadow gradient */}
+          {showLeftShadow && (
+            <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-white dark:from-gray-900 to-transparent z-10"></div>
+          )}
+          
           <div 
             ref={scrollContainerRef}
-            className={`flex space-x-8 overflow-x-auto scrollbar-hide py-5 ${showLeftShadow || showRightShadow ? 'carousel-fade-edge' : ''}`}
+            className="flex space-x-10 overflow-x-auto scrollbar-hide py-2 flex-1"
           >
             {isLoading ? (
               // Skeleton loading state
               Array(8).fill(0).map((_, index) => (
                 <div key={index} className="flex flex-col items-center min-w-[56px] space-y-2">
-                  <Skeleton className="h-6 w-6 rounded-full" />
-                  <Skeleton className="h-3 w-12" />
+                  <Skeleton className="h-7 w-7 rounded-full" />
+                  <Skeleton className="h-3 w-16" />
                 </div>
               ))
             ) : (
               // Categories
-              displayCategories.map((category) => (
+              categories?.map((category) => (
                 <button
                   key={category.id}
-                  className={`flex flex-col items-center min-w-[56px] space-y-2 ${
+                  className={`flex flex-col items-center min-w-[56px] space-y-2 category-item ${
                     selectedCategory === category.name.toLowerCase() 
-                      ? 'border-b-2 border-black dark:border-white pb-2 opacity-100' 
-                      : 'opacity-70 hover:opacity-100 transition'
+                      ? 'opacity-100 border-b-2 border-black dark:border-white pb-2' 
+                      : ''
                   }`}
                   onClick={() => onSelectCategory(
                     selectedCategory === category.name.toLowerCase() ? null : category.name.toLowerCase()
                   )}
                 >
-                  <img src={category.icon} className="h-6 w-6" alt={category.name} />
-                  <span className="text-xs font-medium">{category.name}</span>
+                  <div className="category-icon flex items-center justify-center h-7 w-7">
+                    <img src={category.icon} className="h-5 w-5" alt={category.name} />
+                  </div>
+                  <span className="text-xs font-medium whitespace-nowrap">{category.name}</span>
                 </button>
               ))
             )}
           </div>
           
+          {/* Right shadow gradient */}
+          {showRightShadow && (
+            <div className="absolute right-[70px] top-0 bottom-0 w-12 bg-gradient-to-l from-white dark:from-gray-900 to-transparent z-10"></div>
+          )}
+          
           {/* Filter button */}
-          <div className="hidden md:block absolute right-0 top-1/2 transform -translate-y-1/2">
-            <Button variant="outline" className="flex items-center space-x-2 rounded-xl px-4 py-3">
+          <div className="flex-shrink-0 ml-4 z-20">
+            <Button variant="outline" className="flex items-center space-x-2 rounded-xl h-[42px] border border-gray-300 dark:border-gray-700">
               <SlidersHorizontal className="h-4 w-4" />
               <span className="text-sm font-medium">Filters</span>
             </Button>

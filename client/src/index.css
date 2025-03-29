@@ -11,3 +11,53 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+@layer components {
+  /* Custom utilities for Airbnb-like styling */
+  .container {
+    @apply max-w-[1440px] mx-auto;
+  }
+  
+  /* Category filter scrollbar hiding */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari, Opera */
+  }
+  
+  /* Airbnb brand colors */
+  .airbnb-red {
+    color: #FF385C;
+  }
+  
+  .bg-airbnb-red {
+    background-color: #FF385C;
+  }
+  
+  /* Property card hover effects */
+  .property-card-hover {
+    @apply transition-transform duration-300;
+  }
+  
+  .property-card-hover:hover {
+    @apply transform scale-[1.02];
+  }
+  
+  /* Image object fit fixes */
+  .img-proportionate {
+    @apply object-cover w-full h-full;
+  }
+  
+  /* Better visibility for category items in dark mode */
+  .category-item {
+    @apply text-black dark:text-white opacity-80 hover:opacity-100 transition;
+  }
+  
+  /* Category icons improved visibility */
+  .category-icon {
+    @apply bg-white border border-gray-200 dark:border-gray-700 rounded-full p-1;
+  }
+}

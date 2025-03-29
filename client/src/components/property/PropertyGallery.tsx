@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 
 interface PropertyGalleryProps {
   images: string[];
@@ -13,11 +13,9 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
   const [showFullGallery, setShowFullGallery] = useState(false);
 
   // Safe guard against empty images array
-  if (!images.length) {
+  if (!images || !images.length) {
     images = [
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=800&q=80',
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80',
-      'https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80'
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=800&q=80'
     ];
   }
 
@@ -32,13 +30,13 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
   };
 
   return (
-    <div className="px-4 md:px-6 py-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-6">
+    <div className="px-6 lg:px-8 py-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
         {/* Main Image (Larger) */}
-        <div className="md:col-span-2 h-64 md:h-80 rounded-xl overflow-hidden relative group">
+        <div className="md:col-span-2 md:row-span-2 rounded-xl overflow-hidden relative group h-64 md:h-auto">
           <img 
             src={images[0]} 
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" 
+            className="img-proportionate transition-transform duration-300 group-hover:scale-105" 
             alt={`${title} - main view`} 
           />
           
@@ -51,39 +49,71 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
           </button>
         </div>
         
-        {/* Smaller Images (Only visible on md screens and up) */}
-        <div className="hidden md:block h-40 rounded-xl overflow-hidden">
-          {images[1] && (
+        {/* Smaller Images (Grid layout) */}
+        {images.length > 1 && (
+          <div className="hidden md:block rounded-xl overflow-hidden h-[180px]">
             <img 
               src={images[1]} 
-              className="w-full h-full object-cover hover:opacity-90 transition cursor-pointer" 
+              className="img-proportionate hover:opacity-90 transition cursor-pointer" 
               alt={`${title} - additional view 1`}
               onClick={() => setShowFullGallery(true)}
             />
-          )}
-        </div>
-        <div className="hidden md:block h-40 rounded-xl overflow-hidden">
-          {images[2] && (
+          </div>
+        )}
+        
+        {images.length > 2 && (
+          <div className="hidden md:block rounded-xl overflow-hidden h-[180px]">
             <img 
               src={images[2]} 
-              className="w-full h-full object-cover hover:opacity-90 transition cursor-pointer" 
+              className="img-proportionate hover:opacity-90 transition cursor-pointer" 
               alt={`${title} - additional view 2`}
               onClick={() => setShowFullGallery(true)}
             />
-          )}
-        </div>
+          </div>
+        )}
+        
+        {images.length > 3 && (
+          <div className="hidden md:block rounded-xl overflow-hidden h-[180px]">
+            <img 
+              src={images[3]} 
+              className="img-proportionate hover:opacity-90 transition cursor-pointer" 
+              alt={`${title} - additional view 3`}
+              onClick={() => setShowFullGallery(true)}
+            />
+          </div>
+        )}
+        
+        {images.length > 4 && (
+          <div className="hidden md:block rounded-xl overflow-hidden h-[180px] relative">
+            <img 
+              src={images[4]} 
+              className="img-proportionate hover:opacity-80 transition cursor-pointer" 
+              alt={`${title} - additional view 4`}
+              onClick={() => setShowFullGallery(true)}
+            />
+            {images.length > 5 && (
+              <div 
+                className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer"
+                onClick={() => setShowFullGallery(true)}
+              >
+                <span className="text-white text-lg font-semibold">+{images.length - 5} more</span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Full gallery modal */}
       <Dialog open={showFullGallery} onOpenChange={setShowFullGallery}>
-        <DialogContent className="sm:max-w-[85vw] h-[85vh] p-0 bg-white dark:bg-gray-900">
+        <DialogContent className="sm:max-w-[90vw] h-[90vh] p-0 bg-white dark:bg-gray-900">
           <div className="relative h-full flex flex-col">
             <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
               <h2 className="text-xl font-bold">{title} - Photos</h2>
-              <button onClick={() => setShowFullGallery(false)} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
-                <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M6 18L18 6M6 6l12 12" />
-                </svg>
+              <button 
+                onClick={() => setShowFullGallery(false)} 
+                className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
             
@@ -94,47 +124,51 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
                 className="max-h-full max-w-full object-contain"
               />
               
-              <button
-                onClick={prevImage}
-                className="absolute left-4 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
-                disabled={images.length <= 1}
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              
-              <button
-                onClick={nextImage}
-                className="absolute right-4 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
-                disabled={images.length <= 1}
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
+              {images.length > 1 && (
+                <>
+                  <button
+                    onClick={prevImage}
+                    className="absolute left-4 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  
+                  <button
+                    onClick={nextImage}
+                    className="absolute right-4 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
               
               <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
                 {currentImageIndex + 1} / {images.length}
               </div>
             </div>
             
-            <div className="p-4 border-t border-gray-200 dark:border-gray-800 overflow-x-auto">
-              <div className="flex gap-2">
-                {images.map((image, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentImageIndex(index)}
-                    className={cn(
-                      "h-16 w-24 flex-shrink-0 rounded-md overflow-hidden border-2",
-                      currentImageIndex === index ? "border-primary" : "border-transparent"
-                    )}
-                  >
-                    <img
-                      src={image}
-                      alt={`${title} thumbnail ${index + 1}`}
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                ))}
+            {images.length > 1 && (
+              <div className="p-4 border-t border-gray-200 dark:border-gray-800 overflow-x-auto">
+                <div className="flex gap-2">
+                  {images.map((image, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentImageIndex(index)}
+                      className={cn(
+                        "h-16 w-24 flex-shrink-0 rounded-md overflow-hidden border-2",
+                        currentImageIndex === index ? "border-[#FF385C]" : "border-transparent"
+                      )}
+                    >
+                      <img
+                        src={image}
+                        alt={`${title} thumbnail ${index + 1}`}
+                        className="img-proportionate"
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
