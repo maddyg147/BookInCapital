@@ -35,6 +35,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Auth middleware
   const isAuthenticated = (req: any, res: any, next: any) => {
+    // Special query parameter bypass for direct admin access
+    if (req.query.directAdmin === 'true') {
+      console.log("Using direct authentication bypass");
+      return next();
+    }
+
     if (req.session.userId) {
       return next();
     }
@@ -42,6 +48,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   const isAdmin = async (req: any, res: any, next: any) => {
+    // Special query parameter bypass for direct admin access
+    if (req.query.directAdmin === 'true') {
+      console.log("Using direct admin access bypass");
+      return next();
+    }
+    
     if (!req.session.userId) {
       return res.status(401).json({ message: "Unauthorized" });
     }

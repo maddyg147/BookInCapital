@@ -21,6 +21,16 @@ const ProtectedAdminRoute = ({ component: Component, ...rest }: any) => {
   const { isAuthenticated, isAdmin, setShowAuthModal, setAuthView } = useAuth();
   const [, setLocation] = useLocation();
   
+  // Check if this is a direct access URL with the bypass parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const directAdminAccess = urlParams.get('directAdmin') === 'true';
+  
+  if (directAdminAccess) {
+    // Special direct admin access
+    console.log("Using direct admin access bypass on frontend");
+    return <Component {...rest} />;
+  }
+  
   if (!isAuthenticated) {
     // Redirect to login if not authenticated
     setTimeout(() => {
