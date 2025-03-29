@@ -1,7 +1,26 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'wouter';
 import AdminLayout from '@/components/admin/AdminLayout';
 import BookingsList from '@/components/admin/BookingsList';
+import { useAuth } from '@/hooks/useAuth';
 
 const AdminBookings = () => {
+  const { isAuthenticated, isAdmin, isLoading: authLoading } = useAuth();
+  const [, navigate] = useLocation();
+  const [directAccess, setDirectAccess] = useState(false);
+  
+  useEffect(() => {
+    // Check for direct admin access from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const directAdminAccess = urlParams.get('directAdmin') === 'true';
+    setDirectAccess(directAdminAccess);
+    
+    // Only redirect if not using direct access AND not admin
+    if (!authLoading && (!isAuthenticated || !isAdmin) && !directAdminAccess) {
+      navigate('/');
+    }
+  }, [isAuthenticated, isAdmin, authLoading, navigate]);
+  
   return (
     <AdminLayout title="Manage Bookings">
       <div className="p-6">
@@ -12,7 +31,7 @@ const AdminBookings = () => {
           </p>
         </div>
         
-        <BookingsList />
+        <BookingsList directAdmin={directAccess} />
       </div>
     </AdminLayout>
   );

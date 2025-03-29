@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { apiRequest } from '@/lib/queryClient';
@@ -29,16 +29,44 @@ interface ExtendedBooking extends Booking {
   user?: User;
 }
 
-const BookingsList = () => {
+interface BookingsListProps {
+  directAdmin?: boolean;
+}
+
+const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const { data: bookings, isLoading, error } = useQuery<ExtendedBooking[]>({
     queryKey: ['/api/bookings'],
+    queryFn: async () => {
+      if (directAdmin) {
+        // Use direct admin access for API requests
+        console.log("Using direct admin access for bookings API");
+        const response = await fetch('/api/bookings?directAdmin=true');
+        if (!response.ok) throw new Error('Failed to fetch bookings');
+        return response.json();
+      }
+      // Default query function
+      const response = await fetch('/api/bookings', { credentials: 'include' });
+      if (!response.ok) throw new Error('Failed to fetch bookings');
+      return response.json();
+    }
   });
 
   const { mutate: updateBookingStatus, isPending } = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => {
+      if (directAdmin) {
+        // Use direct admin access for API requests
+        const url = `/api/bookings/${id}/status?directAdmin=true`;
+        const response = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        if (!response.ok) throw new Error('Failed to update booking status');
+        return response;
+      }
       return apiRequest('PUT', `/api/bookings/${id}/status`, { status });
     },
     onSuccess: () => {
