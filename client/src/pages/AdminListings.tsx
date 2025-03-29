@@ -185,7 +185,7 @@ const AdminListings = () => {
 
       {/* Edit/Create Property Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {isCreateMode ? 'Add New Property' : 'Edit Property'}

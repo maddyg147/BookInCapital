@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +13,8 @@ import {
   FormField, 
   FormItem, 
   FormLabel, 
-  FormMessage 
+  FormMessage,
+  FormDescription
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -26,17 +27,21 @@ import {
   SelectValue 
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2 } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import { Loader2, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+// Max number of images allowed
+const MAX_IMAGES = 5;
 
 // Extend the property schema for the form
 const formSchema = insertPropertySchema
   .extend({
-    images: z.string().transform((val) => val.split(',').map(url => url.trim()))
+    // Keep images as string array for compatibility, but allow empty array
+    images: z.array(z.string()).default([])
   });
 
-type FormValues = Omit<z.infer<typeof formSchema>, 'images'> & {
-  images: string;
-};
+type FormValues = z.infer<typeof formSchema>;
 
 interface ListingFormProps {
   property?: Property;
@@ -78,6 +83,10 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
   const queryClient = useQueryClient();
   const isEditing = !!property;
 
+  // State for managing uploaded images
+  const [uploadedImages, setUploadedImages] = useState<string[]>(property?.images || []);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const defaultValues: FormValues = {
     title: property?.title || '',
     description: property?.description || '',
@@ -88,13 +97,67 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
     maxGuests: property?.maxGuests || 2,
     amenities: property?.amenities || [],
     categories: property?.categories || [],
-    images: property?.images ? property.images.join(', ') : '',
+    images: [], // Just provide an empty array, we'll use uploadedImages state
   };
 
+  // Initialize the form with the first render default values 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: {
+      ...defaultValues,
+      images: property?.images || [] // Make sure images is an array
+    },
   });
+  
+  // Handle file selection
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    // Check if adding new files exceeds the limit
+    if (uploadedImages.length + files.length > MAX_IMAGES) {
+      toast({
+        title: "Too many images",
+        description: `You can upload a maximum of ${MAX_IMAGES} images.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const newImages: string[] = [];
+    
+    // Convert each file to a data URL
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          const dataUrl = e.target.result.toString();
+          newImages.push(dataUrl);
+          
+          // If all files have been processed, update state
+          if (newImages.length === files.length) {
+            const allImages = [...uploadedImages, ...newImages];
+            setUploadedImages(allImages);
+            form.setValue('images', allImages);
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    
+    // Reset the file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+  
+  // Remove an image
+  const removeImage = (index: number) => {
+    const newImages = [...uploadedImages];
+    newImages.splice(index, 1);
+    setUploadedImages(newImages);
+    form.setValue('images', newImages);
+  };
 
   const { mutate: saveProperty, isPending } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
@@ -128,8 +191,15 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
   });
 
   const onSubmit = (data: FormValues) => {
-    // The transformer in the schema will handle converting the images string to array
-    saveProperty(data as unknown as z.infer<typeof formSchema>);
+    // Ensure we're using the latest uploaded images from state
+    const formData = {
+      ...data,
+      // Make sure we use the current uploadedImages state
+      images: uploadedImages.length > 0 ? uploadedImages : data.images
+    };
+    
+    // Submit property data with the images
+    saveProperty(formData);
   };
 
   return (
@@ -293,13 +363,75 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
           name="images"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Images (comma-separated URLs)</FormLabel>
-              <FormControl>
-                <Textarea 
-                  placeholder="https://example.com/image1.jpg, https://example.com/image2.jpg" 
-                  {...field} 
-                />
-              </FormControl>
+              <FormLabel>Property Images</FormLabel>
+              <FormDescription>
+                Upload up to {MAX_IMAGES} images of your property.
+              </FormDescription>
+              
+              {/* Hidden file input */}
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept="image/*"
+                multiple
+                className="hidden"
+              />
+              
+              {/* Upload button */}
+              <div className="flex flex-col gap-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full h-24 border-dashed"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadedImages.length >= MAX_IMAGES}
+                >
+                  <div className="flex flex-col items-center justify-center text-muted-foreground">
+                    <Upload className="h-8 w-8 mb-2" />
+                    <span>Click to upload images</span>
+                    <span className="text-xs mt-1">
+                      {uploadedImages.length}/{MAX_IMAGES} images
+                    </span>
+                  </div>
+                </Button>
+                
+                {/* Image preview */}
+                {uploadedImages.length > 0 && (
+                  <ScrollArea className="h-44 w-full rounded-md border">
+                    <div className="flex gap-2 p-4">
+                      {uploadedImages.map((img, index) => (
+                        <div key={index} className="relative group">
+                          <div className="w-32 h-32 rounded-md overflow-hidden">
+                            <img 
+                              src={img} 
+                              alt={`Property image ${index + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute -top-2 -right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => removeImage(index)}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                )}
+                
+                {uploadedImages.length === 0 && (
+                  <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground">
+                    <ImageIcon className="h-5 w-5 mr-2" />
+                    <span>No images uploaded</span>
+                  </div>
+                )}
+              </div>
+              
               <FormMessage />
             </FormItem>
           )}
