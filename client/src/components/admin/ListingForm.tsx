@@ -46,6 +46,7 @@ type FormValues = z.infer<typeof formSchema>;
 interface ListingFormProps {
   property?: Property;
   onSuccess?: () => void;
+  directAdmin?: boolean;
 }
 
 const AMENITY_OPTIONS = [
@@ -77,7 +78,7 @@ const CATEGORY_OPTIONS = [
   "OMG!"
 ];
 
-const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
+const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -159,9 +160,9 @@ const ListingForm = ({ property, onSuccess }: ListingFormProps) => {
     form.setValue('images', newImages);
   };
 
-  // Check for directAdmin parameter in URL
+  // Check for directAdmin parameter in URL or via props
   const currentUrl = window.location.href;
-  const hasDirectAdmin = currentUrl.includes('directAdmin=true');
+  const hasDirectAdmin = directAdmin || currentUrl.includes('directAdmin=true');
   
   const { mutate: saveProperty, isPending } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {

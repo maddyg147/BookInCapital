@@ -194,6 +194,7 @@ const AdminListings = () => {
           <ListingForm 
             property={selectedProperty || undefined}
             onSuccess={handleFormSuccess}
+            directAdmin={directAccess}
           />
         </DialogContent>
       </Dialog>
