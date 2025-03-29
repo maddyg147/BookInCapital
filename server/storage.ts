@@ -4,6 +4,7 @@ import {
   bookings, type Booking, type InsertBooking,
   categories, type Category, type InsertCategory
 } from "@shared/schema";
+import bcrypt from "bcryptjs";
 
 // Interface for storage operations
 export interface IStorage {
@@ -55,17 +56,21 @@ export class MemStorage implements IStorage {
     this.currentBookingId = 1;
     this.currentCategoryId = 1;
     
-    // Initialize with sample data for development
-    this.initializeSampleData();
+    // Use a synchronous approach with pre-hashed password for admin
+    this.initializeSampleDataSync();
   }
-
-  private initializeSampleData() {
-    // Create admin user (with direct insertion to bypass async)
+  
+  private initializeSampleDataSync() {
+    // Create admin user (with pre-hashed password)
     const adminId = this.currentUserId++;
+    
+    // "password" hashed with bcrypt (10 rounds)
+    const hashedPassword = "$2a$10$7sHZOYW.AwSrbbS7HgQFZ.uHxJT1FIc6tVBrYZW0vkBcYxfZ5bxiy";
+    
     const adminUser: User = {
       id: adminId,
       username: "admin",
-      password: "$2a$10$Ht5d1NtI5VDYTCcVeF38nubLPOkdMHMPCn8g1pVEjW5WZTTFJoHLW", // "password"
+      password: hashedPassword,
       email: "admin@bookcapital.com",
       name: "Admin User",
       isAdmin: true,
