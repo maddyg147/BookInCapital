@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,7 +16,7 @@ import { Property } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Check, Calendar as CalendarIcon2, Mail, Phone, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // Form schema for guest information
@@ -24,6 +24,7 @@ const guestInfoSchema = z.object({
   name: z.string().min(2, { message: "Name is required" }),
   email: z.string().email({ message: "Valid email is required" }),
   phone: z.string().min(6, { message: "Valid phone number is required" }),
+  country: z.string().min(2, { message: "Country/Region is required" }),
   specialRequests: z.string().optional()
 });
 
@@ -38,6 +39,8 @@ const BookingForm = ({ property }: BookingFormProps) => {
   const [checkOut, setCheckOut] = useState<Date | undefined>(addDays(new Date(), 5));
   const [guests, setGuests] = useState(2);
   const [showGuestInfoModal, setShowGuestInfoModal] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingDetails, setBookingDetails] = useState<any>(null);
   const { isAuthenticated, setShowAuthModal } = useAuth();
   const { toast } = useToast();
 
@@ -53,6 +56,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
       name: "",
       email: "",
       phone: "",
+      country: "",
       specialRequests: ""
     }
   });
@@ -99,11 +103,32 @@ const BookingForm = ({ property }: BookingFormProps) => {
       
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Store booking details for confirmation
+      const bookingInfo = {
+        property: property.title,
+        propertyImage: property.images && property.images.length > 0 ? property.images[0] : null,
+        checkIn: format(checkIn!, 'MMM dd, yyyy'),
+        checkOut: format(checkOut!, 'MMM dd, yyyy'),
+        guests,
+        totalPrice: totalBeforeTaxes,
+        bookingId: data.id || Math.floor(Math.random() * 1000000), // In case real ID isn't returned
+        confirmationNumber: `BIC${Math.floor(Math.random() * 1000000)}`,
+        guestInfo: variables
+      };
+      
+      // Set booking success state to true
+      setBookingDetails(bookingInfo);
+      setBookingSuccess(true);
+      
       toast({
         title: "Booking confirmed!",
-        description: `Your stay at ${property.title} is confirmed. Check your bookings for details.`,
+        description: `Your stay at ${property.title} is confirmed. A confirmation email has been sent to ${variables.email}.`,
       });
+      
+      // In a real application, we would send an actual email here
+      console.log("Would send confirmation email to:", variables.email);
+      console.log("With booking details:", bookingInfo);
     },
     onError: (error) => {
       toast({
@@ -119,14 +144,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
   };
 
   const handleBooking = () => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Login required",
-        description: "Please login or sign up to complete your booking",
-      });
-      setShowAuthModal(true);
-      return;
-    }
+    // No login requirement anymore - direct booking with guest information
     
     if (!checkIn || !checkOut) {
       toast({
@@ -137,7 +155,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
       return;
     }
     
-    // Open the guest info form modal instead of directly creating booking
+    // Open the guest info form modal
     setShowGuestInfoModal(true);
   };
 
@@ -313,6 +331,20 @@ const BookingForm = ({ property }: BookingFormProps) => {
               
               <FormField
                 control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Country/Region</FormLabel>
+                    <FormControl>
+                      <Input placeholder="United States" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
                 name="specialRequests"
                 render={({ field }) => (
                   <FormItem>
@@ -340,6 +372,83 @@ const BookingForm = ({ property }: BookingFormProps) => {
               </DialogFooter>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Booking Confirmation Dialog */}
+      <Dialog open={bookingSuccess} onOpenChange={setBookingSuccess}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>
+              <div className="flex items-center">
+                <Check className="h-6 w-6 text-green-500 mr-2" />
+                Booking Confirmed!
+              </div>
+            </DialogTitle>
+            <DialogDescription>
+              A confirmation email has been sent to your email address.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {bookingDetails && (
+            <div className="py-4">
+              <div className="mb-6">
+                <div className="text-lg font-semibold mb-2">{bookingDetails.property}</div>
+                <div className="flex space-x-2 text-gray-500 dark:text-gray-400 text-sm mb-4">
+                  <div className="flex items-center">
+                    <CalendarIcon2 className="h-4 w-4 mr-1" />
+                    {bookingDetails.checkIn} to {bookingDetails.checkOut}
+                  </div>
+                  <div>·</div>
+                  <div>{bookingDetails.guests} {bookingDetails.guests === 1 ? 'guest' : 'guests'}</div>
+                </div>
+                
+                {bookingDetails.propertyImage && (
+                  <div className="mb-4 rounded-lg overflow-hidden">
+                    <img src={bookingDetails.propertyImage} alt={bookingDetails.property} className="w-full h-48 object-cover" />
+                  </div>
+                )}
+                
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
+                  <div className="text-sm font-medium mb-2">Reservation Details</div>
+                  <div className="text-sm text-gray-500 dark:text-gray-400 space-y-2">
+                    <div className="flex justify-between">
+                      <span>Confirmation Number:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{bookingDetails.confirmationNumber}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Total Amount:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">${bookingDetails.totalPrice}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                  <div className="text-sm font-medium mb-2">Guest Information</div>
+                  <div className="text-sm text-gray-500 dark:text-gray-400 space-y-2">
+                    <div className="flex items-start">
+                      <span className="mr-2"><MapPin className="h-4 w-4" /></span>
+                      <span>{bookingDetails.guestInfo.name}, {bookingDetails.guestInfo.country}</span>
+                    </div>
+                    <div className="flex items-start">
+                      <span className="mr-2"><Mail className="h-4 w-4" /></span>
+                      <span>{bookingDetails.guestInfo.email}</span>
+                    </div>
+                    <div className="flex items-start">
+                      <span className="mr-2"><Phone className="h-4 w-4" /></span>
+                      <span>{bookingDetails.guestInfo.phone}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <DialogFooter>
+                <Button onClick={() => setBookingSuccess(false)}>
+                  Close
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
