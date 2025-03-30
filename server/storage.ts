@@ -2,7 +2,8 @@ import {
   users, type User, type InsertUser, 
   properties, type Property, type InsertProperty,
   bookings, type Booking, type InsertBooking,
-  categories, type Category, type InsertCategory
+  categories, type Category, type InsertCategory,
+  reviews, type Review, type InsertReview
 } from "@shared/schema";
 import bcrypt from "bcryptjs";
 
@@ -32,6 +33,10 @@ export interface IStorage {
   getAllCategories(): Promise<Category[]>;
   getCategory(id: number): Promise<Category | undefined>;
   createCategory(category: InsertCategory): Promise<Category>;
+  
+  // Review operations
+  getPropertyReviews(propertyId: number): Promise<Review[]>;
+  createReview(review: InsertReview): Promise<Review>;
 }
 
 export class MemStorage implements IStorage {
@@ -39,22 +44,26 @@ export class MemStorage implements IStorage {
   private properties: Map<number, Property>;
   private bookings: Map<number, Booking>;
   private categories: Map<number, Category>;
+  private reviews: Map<number, Review>;
   
   currentUserId: number;
   currentPropertyId: number;
   currentBookingId: number;
   currentCategoryId: number;
+  currentReviewId: number;
 
   constructor() {
     this.users = new Map();
     this.properties = new Map();
     this.bookings = new Map();
     this.categories = new Map();
+    this.reviews = new Map();
     
     this.currentUserId = 1;
     this.currentPropertyId = 1;
     this.currentBookingId = 1;
     this.currentCategoryId = 1;
+    this.currentReviewId = 1;
     
     // Use a synchronous approach with pre-hashed password for admin
     this.initializeSampleDataSync();
@@ -77,6 +86,43 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
     this.users.set(adminId, adminUser);
+    
+    // Create some regular users for reviews
+    const user2Id = this.currentUserId++;
+    const user2 = {
+      id: user2Id,
+      username: "sarah_j",
+      password: hashedPassword,
+      email: "sarah@example.com",
+      name: "Sarah Johnson",
+      isAdmin: false,
+      createdAt: new Date()
+    };
+    this.users.set(user2Id, user2);
+    
+    const user3Id = this.currentUserId++;
+    const user3 = {
+      id: user3Id,
+      username: "michael_t",
+      password: hashedPassword,
+      email: "michael@example.com",
+      name: "Michael Thompson",
+      isAdmin: false,
+      createdAt: new Date()
+    };
+    this.users.set(user3Id, user3);
+    
+    const user4Id = this.currentUserId++;
+    const user4 = {
+      id: user4Id,
+      username: "emily_w",
+      password: hashedPassword,
+      email: "emily@example.com",
+      name: "Emily Wilson",
+      isAdmin: false,
+      createdAt: new Date()
+    };
+    this.users.set(user4Id, user4);
     
     // Create sample categories
     const categoryData = [
@@ -265,6 +311,71 @@ export class MemStorage implements IStorage {
     ];
     
     propertyData.forEach(prop => this.createProperty(prop));
+    
+    // Create sample reviews
+    const sampleReviews = [
+      {
+        userId: 1,
+        propertyId: 1,
+        rating: 5,
+        comment: "Absolutely amazing stay! The views were spectacular and the amenities were top-notch. Would definitely recommend for a luxury getaway.",
+        userName: "Sarah J.",
+        userImage: "https://randomuser.me/api/portraits/women/1.jpg"
+      },
+      {
+        userId: 1,
+        propertyId: 1,
+        rating: 4,
+        comment: "Beautiful property with incredible views of Los Angeles. Great location and the host was very responsive. Kitchen was well equipped. Only small issue was the pool heating wasn't working properly.",
+        userName: "Michael R.",
+        userImage: "https://randomuser.me/api/portraits/men/2.jpg"
+      },
+      {
+        userId: 1,
+        propertyId: 1,
+        rating: 5,
+        comment: "Stunning home with amazing attention to detail. The sunset views were incredible from the patio. Beds were super comfortable and everything was immaculate.",
+        userName: "Emily T.",
+        userImage: "https://randomuser.me/api/portraits/women/3.jpg"
+      },
+      {
+        userId: 1,
+        propertyId: 2,
+        rating: 5,
+        comment: "Perfect mountain getaway. The fireplace and hot tub were highlights after a day of skiing. Kitchen had everything we needed to cook meals.",
+        userName: "David P.",
+        userImage: "https://randomuser.me/api/portraits/men/4.jpg"
+      },
+      {
+        userId: 1,
+        propertyId: 2,
+        rating: 4,
+        comment: "Beautiful cabin with amazing views. Very cozy and well maintained. The only downside was the spotty WiFi, but it was actually nice to disconnect.",
+        userName: "Jennifer L.",
+        userImage: "https://randomuser.me/api/portraits/women/5.jpg"
+      },
+      {
+        userId: 1,
+        propertyId: 3,
+        rating: 5,
+        comment: "Waking up to the sound of waves was magical. This cottage is the perfect beach getaway - clean, comfortable and literally steps from the ocean.",
+        userName: "Robert S.",
+        userImage: "https://randomuser.me/api/portraits/men/6.jpg"
+      },
+      {
+        userId: 1,
+        propertyId: 4,
+        rating: 5,
+        comment: "Such a charming cabin! We loved the cozy fireplace and proximity to hiking trails. Everything was clean and well-maintained.",
+        userName: "Jessica M.",
+        userImage: "https://randomuser.me/api/portraits/women/7.jpg"
+      }
+    ];
+    
+    // Add sample reviews
+    for (const reviewData of sampleReviews) {
+      this.createReview(reviewData);
+    }
   }
 
   // User operations
@@ -399,6 +510,38 @@ export class MemStorage implements IStorage {
     const category: Category = { ...insertCategory, id };
     this.categories.set(id, category);
     return category;
+  }
+
+  // Review operations
+  async getPropertyReviews(propertyId: number): Promise<Review[]> {
+    return Array.from(this.reviews.values()).filter(
+      review => review.propertyId === propertyId
+    );
+  }
+
+  async createReview(insertReview: InsertReview): Promise<Review> {
+    const id = this.currentReviewId++;
+    const date = new Date();
+    const review: Review = { ...insertReview, id, date };
+    this.reviews.set(id, review);
+    
+    // Update property rating and review count
+    const property = this.properties.get(insertReview.propertyId);
+    if (property) {
+      const propertyReviews = await this.getPropertyReviews(insertReview.propertyId);
+      const reviewCount = propertyReviews.length;
+      const totalRating = propertyReviews.reduce((sum, review) => sum + review.rating, 0);
+      const averageRating = Math.round((totalRating / reviewCount) * 10) / 10;
+      
+      const updatedProperty: Property = {
+        ...property,
+        rating: averageRating,
+        reviewCount
+      };
+      this.properties.set(property.id, updatedProperty);
+    }
+    
+    return review;
   }
 }
 

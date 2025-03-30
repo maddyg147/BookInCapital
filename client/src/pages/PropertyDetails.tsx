@@ -3,13 +3,15 @@ import { useParams } from 'wouter';
 import { Property } from '@shared/schema';
 import PropertyGallery from '@/components/property/PropertyGallery';
 import PropertyDetailsComponent from '@/components/property/PropertyDetails';
+import PropertyReviews from '@/components/property/PropertyReviews';
+import PropertyMap from '@/components/property/PropertyMap';
 import BookingForm from '@/components/property/BookingForm';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle } from 'lucide-react';
 
 const PropertyDetails = () => {
-  const { id } = useParams();
-  const propertyId = parseInt(id);
+  const { id } = useParams<{ id: string }>();
+  const propertyId = id ? parseInt(id) : 0;
 
   const { data: property, isLoading, error } = useQuery<Property>({
     queryKey: [`/api/properties/${propertyId}`],
@@ -68,9 +70,15 @@ const PropertyDetails = () => {
     <div className="container mx-auto">
       <PropertyGallery images={property.images} title={property.title} />
       
-      <div className="flex flex-col md:flex-row gap-8 px-4 md:px-6 pb-12">
-        <PropertyDetailsComponent property={property} />
-        <BookingForm property={property} />
+      <div className="flex flex-col md:flex-row gap-8 px-4 md:px-6">
+        <div className="flex-1">
+          <PropertyDetailsComponent property={property} />
+          <PropertyReviews propertyId={property.id} />
+          <PropertyMap property={property} />
+        </div>
+        <div className="md:w-80 flex-shrink-0 mb-12">
+          <BookingForm property={property} />
+        </div>
       </div>
     </div>
   );

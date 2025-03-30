@@ -34,6 +34,8 @@ export const properties = pgTable("properties", {
   maxGuests: integer("max_guests").notNull(),
   amenities: text("amenities").array(),
   categories: text("categories").array(),
+  latitude: text("latitude"),
+  longitude: text("longitude"),
   rating: integer("rating"),
   reviewCount: integer("review_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -50,6 +52,8 @@ export const insertPropertySchema = createInsertSchema(properties).pick({
   maxGuests: true,
   amenities: true,
   categories: true,
+  latitude: true,
+  longitude: true,
 });
 
 // Bookings table
@@ -88,6 +92,27 @@ export const insertCategorySchema = createInsertSchema(categories).pick({
   active: true,
 });
 
+// Reviews table for property reviews
+export const reviews = pgTable("reviews", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  propertyId: integer("property_id").notNull(),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull(),
+  userImage: text("user_image"),
+  userName: text("user_name").notNull(),
+  date: timestamp("date").defaultNow(),
+});
+
+export const insertReviewSchema = createInsertSchema(reviews).pick({
+  userId: true,
+  propertyId: true,
+  rating: true,
+  comment: true,
+  userImage: true,
+  userName: true,
+});
+
 // Type definitions
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -97,6 +122,9 @@ export type InsertProperty = z.infer<typeof insertPropertySchema>;
 
 export type Booking = typeof bookings.$inferSelect;
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
+
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = z.infer<typeof insertReviewSchema>;
 
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
