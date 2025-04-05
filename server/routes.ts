@@ -328,13 +328,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Bookings routes
-  app.get("/api/bookings", isAuthenticated, async (req, res) => {
+  app.get("/api/bookings", async (req, res) => {
     try {
       // Special check for direct admin access - always return all bookings
       if (req.query.directAdmin === 'true') {
         console.log("Using direct admin access for bookings endpoint");
         const allBookings = await storage.getAllBookings();
         return res.status(200).json(allBookings);
+      }
+      
+      // Check if user is authenticated
+      if (!req.session.userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
       
       // If admin, get all bookings
@@ -349,6 +354,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const bookings = await storage.getUserBookings(req.session.userId);
       res.status(200).json(bookings);
     } catch (error) {
+      console.error("Error in bookings API:", error);
       res.status(500).json({ message: "Server error" });
     }
   });

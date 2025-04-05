@@ -43,9 +43,23 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
       if (directAdmin) {
         // Use direct admin access for API requests
         console.log("Using direct admin access for bookings API");
-        const response = await fetch('/api/bookings?directAdmin=true');
-        if (!response.ok) throw new Error('Failed to fetch bookings');
-        return response.json();
+        try {
+          const response = await fetch('/api/bookings?directAdmin=true');
+          console.log('Bookings API response status:', response.status);
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Bookings API error:', errorText);
+            throw new Error(`Failed to fetch bookings: ${errorText}`);
+          }
+          
+          const data = await response.json();
+          console.log('Bookings data received:', data.length ? `${data.length} bookings` : 'No bookings');
+          return data;
+        } catch (err) {
+          console.error('Bookings API fetch error:', err);
+          throw err;
+        }
       }
       // Default query function
       const response = await fetch('/api/bookings', { credentials: 'include' });
