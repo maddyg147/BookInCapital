@@ -13,6 +13,7 @@ const AdminBookings = () => {
     // Check for direct admin access from URL
     const urlParams = new URLSearchParams(window.location.search);
     const directAdminAccess = urlParams.get('directAdmin') === 'true';
+    console.log("Direct admin access in bookings page:", directAdminAccess);
     setDirectAccess(directAdminAccess);
     
     // Only redirect if not using direct access AND not admin
@@ -29,6 +30,11 @@ const AdminBookings = () => {
           <p className="text-gray-500 dark:text-gray-400 mt-1">
             View and manage all bookings across all properties
           </p>
+          {directAccess && (
+            <p className="text-blue-500 text-sm mt-1">
+              Using direct admin access
+            </p>
+          )}
         </div>
         
         <BookingsList directAdmin={directAccess} />

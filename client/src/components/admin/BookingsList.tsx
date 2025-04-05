@@ -37,14 +37,21 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Access the query pathname to preserve the URL parameters
+  const preserveDirectAdmin = window.location.search.includes('directAdmin=true');
+  
   const { data: bookings, isLoading, error } = useQuery<ExtendedBooking[]>({
-    queryKey: ['/api/bookings'],
+    queryKey: ['/api/bookings', { directAdmin }],
     queryFn: async () => {
-      if (directAdmin) {
+      if (directAdmin || preserveDirectAdmin) {
         // Use direct admin access for API requests
-        console.log("Using direct admin access for bookings API");
+        console.log("Using direct admin access for bookings API", { directAdmin, preserveDirectAdmin });
         try {
-          const response = await fetch('/api/bookings?directAdmin=true');
+          // Make sure the URL parameter is included
+          const url = '/api/bookings?directAdmin=true';
+          console.log("Fetching bookings from:", url);
+          
+          const response = await fetch(url);
           console.log('Bookings API response status:', response.status);
           
           if (!response.ok) {
@@ -70,21 +77,31 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
 
   const { mutate: updateBookingStatus, isPending } = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => {
-      if (directAdmin) {
+      if (directAdmin || preserveDirectAdmin) {
         // Use direct admin access for API requests
         const url = `/api/bookings/${id}/status?directAdmin=true`;
+        console.log("Updating booking status with direct admin:", url);
         const response = await fetch(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status })
         });
-        if (!response.ok) throw new Error('Failed to update booking status');
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Booking status update error:', errorText);
+          throw new Error(`Failed to update booking status: ${errorText}`);
+        }
         return response;
       }
       return apiRequest('PUT', `/api/bookings/${id}/status`, { status });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/bookings'] });
+      console.log("Successfully updated booking, invalidating cache");
+      // Invalidate all '/api/bookings' queries, regardless of their second parameter
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/bookings'], 
+        exact: false 
+      });
       toast({
         title: 'Booking updated',
         description: 'The booking status has been updated successfully.',
