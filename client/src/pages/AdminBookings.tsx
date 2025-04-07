@@ -27,7 +27,7 @@ const AdminBookings = () => {
       <div className="p-6">
         <div className="mb-6">
           <h2 className="text-xl font-semibold">All Bookings</h2>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-gray-500 dark:text-gray-300 mt-1">
             View and manage all bookings across all properties
           </p>
           {directAccess && (

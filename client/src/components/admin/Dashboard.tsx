@@ -115,7 +115,7 @@ const Dashboard = () => {
                   <div key={booking.id} className="flex items-center justify-between">
                     <div>
                       <p className="font-medium">Booking #{booking.id}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="text-sm text-gray-500 dark:text-gray-300">
                         {new Date(booking.checkIn).toLocaleDateString()} - {new Date(booking.checkOut).toLocaleDateString()}
                       </p>
                     </div>
@@ -130,7 +130,7 @@ const Dashboard = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500 dark:text-gray-400 text-center py-4">No bookings yet</p>
+              <p className="text-gray-500 dark:text-gray-300 text-center py-4">No bookings yet</p>
             )}
             
             <div className="mt-4">
@@ -159,7 +159,7 @@ const Dashboard = () => {
                   <div key={property.id} className="flex items-center justify-between">
                     <div>
                       <p className="font-medium">{property.title}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="text-sm text-gray-500 dark:text-gray-300">
                         {property.location}
                       </p>
                     </div>
@@ -170,7 +170,7 @@ const Dashboard = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-500 dark:text-gray-400 text-center py-4">No properties yet</p>
+              <p className="text-gray-500 dark:text-gray-300 text-center py-4">No properties yet</p>
             )}
             
             <div className="mt-4">

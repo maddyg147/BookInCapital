@@ -190,7 +190,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                     onClick={() => setDateSelectionMode('checkIn')}
                   >
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 text-left">CHECK-IN</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-300 mb-1 text-left">CHECK-IN</label>
                       <div className="text-sm font-medium text-left">
                         {checkIn ? format(checkIn, 'MM/dd/yyyy') : "Select date"}
                       </div>
@@ -282,7 +282,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                     }}
                   >
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 text-left">CHECKOUT</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-300 mb-1 text-left">CHECKOUT</label>
                       <div className="text-sm font-medium text-left">
                         {checkOut ? format(checkOut, 'MM/dd/yyyy') : "Select date"}
                       </div>
@@ -351,7 +351,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
             </div>
           </div>
           <div className="border-t border-gray-300 dark:border-gray-700 p-3">
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">GUESTS</label>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-300 mb-1">GUESTS</label>
             <div className="flex items-center justify-between" data-testid="guest-select">
               <div className="text-sm font-medium">
                 {guests} {guests === 1 ? 'guest' : 'guests'}
@@ -388,7 +388,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
           {isPending ? "Processing..." : "Reserve"}
         </Button>
         
-        <div className="text-center text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <div className="text-center text-sm text-gray-500 dark:text-gray-300 mb-4">
           You won't be charged yet
         </div>
         
@@ -531,7 +531,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
             <div className="py-4">
               <div className="mb-6">
                 <div className="text-lg font-semibold mb-2">{bookingDetails.property}</div>
-                <div className="flex space-x-2 text-gray-500 dark:text-gray-400 text-sm mb-4">
+                <div className="flex space-x-2 text-gray-500 dark:text-gray-300 text-sm mb-4">
                   <div className="flex items-center">
                     <CalendarIcon2 className="h-4 w-4 mr-1" />
                     {bookingDetails.checkIn} to {bookingDetails.checkOut}
@@ -548,7 +548,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 
                 <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
                   <div className="text-sm font-medium mb-2">Reservation Details</div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400 space-y-2">
+                  <div className="text-sm text-gray-500 dark:text-gray-300 space-y-2">
                     <div className="flex justify-between">
                       <span>Confirmation Number:</span>
                       <span className="font-medium text-gray-900 dark:text-white">{bookingDetails.confirmationNumber}</span>
@@ -562,7 +562,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 
                 <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                   <div className="text-sm font-medium mb-2">Guest Information</div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400 space-y-2">
+                  <div className="text-sm text-gray-500 dark:text-gray-300 space-y-2">
                     <div className="flex items-start">
                       <span className="mr-2"><MapPin className="h-4 w-4" /></span>
                       <span>{bookingDetails.guestInfo.name}, {bookingDetails.guestInfo.country}</span>

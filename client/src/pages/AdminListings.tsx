@@ -108,7 +108,7 @@ const AdminListings = () => {
           <div className="bg-red-50 dark:bg-red-900/10 p-6 rounded-lg text-center">
             <AlertTriangle className="mx-auto h-10 w-10 text-red-500 mb-4" />
             <h3 className="text-lg font-medium mb-2">Failed to load properties</h3>
-            <p className="text-gray-500 dark:text-gray-400">
+            <p className="text-gray-500 dark:text-gray-300">
               {error instanceof Error ? error.message : 'An unknown error occurred'}
             </p>
           </div>
@@ -173,7 +173,7 @@ const AdminListings = () => {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8">
-                      <p className="text-gray-500 dark:text-gray-400">No properties found</p>
+                      <p className="text-gray-500 dark:text-gray-300">No properties found</p>
                     </TableCell>
                   </TableRow>
                 )}

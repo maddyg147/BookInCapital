@@ -147,7 +147,7 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
       <div className="p-8 text-center">
         <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
         <h3 className="text-lg font-medium">Failed to load bookings</h3>
-        <p className="text-gray-500 dark:text-gray-400 mt-2">
+        <p className="text-gray-500 dark:text-gray-300 mt-2">
           There was an error loading the booking data. Please try again.
         </p>
       </div>
@@ -202,7 +202,7 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
                                 ? booking.contactInfo.name as string 
                                 : 'Guest'}
                             </div>
-                            <div className="text-xs text-gray-500">
+                            <div className="text-xs text-gray-500 dark:text-gray-300">
                               {typeof booking.contactInfo === 'object' && 'email' in booking.contactInfo 
                                 ? booking.contactInfo.email as string 
                                 : ''}
@@ -227,7 +227,7 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
                             {typeof booking.contactInfo === 'object' && 'specialRequests' in booking.contactInfo && (
                               <div>
                                 <div>Special Requests:</div>
-                                <div className="text-xs italic">
+                                <div className="text-xs italic dark:text-gray-300">
                                   {(booking.contactInfo.specialRequests as string) || 'None'}
                                 </div>
                               </div>
@@ -284,7 +284,7 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
           ) : (
             <TableRow>
               <TableCell colSpan={9} className="text-center py-8">
-                <p className="text-gray-500 dark:text-gray-400">No bookings found</p>
+                <p className="text-gray-500 dark:text-gray-300">No bookings found</p>
               </TableCell>
             </TableRow>
           )}
