@@ -35,10 +35,10 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
 
   return (
     <div className="px-6 lg:px-8 py-6">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-[2px] mb-6 rounded-xl overflow-hidden">
         {/* Main Image (Larger) */}
         <div 
-          className="md:col-span-2 md:row-span-2 rounded-xl overflow-hidden relative group h-64 md:h-auto cursor-pointer"
+          className="md:col-span-2 md:row-span-2 overflow-hidden relative group h-64 md:h-auto cursor-pointer"
           onClick={() => setShowFullGallery(true)}
         >
           <img 
@@ -61,7 +61,7 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
         
         {/* Smaller Images (Grid layout) */}
         {images.length > 1 && (
-          <div className="hidden md:block rounded-xl overflow-hidden h-[180px]">
+          <div className="hidden md:block overflow-hidden h-[204px]">
             <img 
               src={images[1]} 
               className="img-proportionate hover:opacity-90 transition cursor-pointer" 
@@ -72,7 +72,7 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
         )}
         
         {images.length > 2 && (
-          <div className="hidden md:block rounded-xl overflow-hidden h-[180px]">
+          <div className="hidden md:block overflow-hidden h-[204px]">
             <img 
               src={images[2]} 
               className="img-proportionate hover:opacity-90 transition cursor-pointer" 
@@ -83,7 +83,7 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
         )}
         
         {images.length > 3 && (
-          <div className="hidden md:block rounded-xl overflow-hidden h-[180px]">
+          <div className="hidden md:block overflow-hidden h-[204px]">
             <img 
               src={images[3]} 
               className="img-proportionate hover:opacity-90 transition cursor-pointer" 
@@ -94,7 +94,7 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
         )}
         
         {images.length > 4 && (
-          <div className="hidden md:block rounded-xl overflow-hidden h-[180px] relative">
+          <div className="hidden md:block overflow-hidden h-[204px] relative">
             <img 
               src={images[4]} 
               className="img-proportionate hover:opacity-80 transition cursor-pointer" 

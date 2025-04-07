@@ -49,7 +49,7 @@
   
   /* Image object fit fixes */
   .img-proportionate {
-    @apply object-cover w-full h-full;
+    @apply object-cover w-full h-full object-center;
   }
   
   /* Better visibility for category items in dark mode */
