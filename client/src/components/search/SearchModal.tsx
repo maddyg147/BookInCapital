@@ -42,7 +42,17 @@ const LOCATIONS = [
   'Las Vegas, NV, USA',
   'New Orleans, LA, USA',
   'Nashville, TN, USA',
-  'Philadelphia, PA, USA'
+  'Philadelphia, PA, USA',
+  'Islamabad, Pakistan',
+  'London, UK',
+  'Paris, France',
+  'Tokyo, Japan',
+  'Sydney, Australia',
+  'Dubai, UAE',
+  'Toronto, Canada',
+  'Mexico City, Mexico',
+  'Berlin, Germany',
+  'Amsterdam, Netherlands'
 ];
 
 // Use for quick selection buttons
@@ -186,12 +196,21 @@ const SearchModal = () => {
                   placeholder="Search destinations"
                   value={searchInput}
                   onChange={(e) => {
-                    setSearchInput(e.target.value);
-                    setShowLocationSuggestions(e.target.value.trim() !== '');
+                    const value = e.target.value;
+                    setSearchInput(value);
+                    // Also update location value in real-time
+                    setLocation(value || 'Anywhere');
+                    setShowLocationSuggestions(value.trim() !== '');
                   }}
                   onFocus={() => {
                     if (searchInput.trim() !== '') {
                       setShowLocationSuggestions(true);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      setShowLocationSuggestions(false);
+                      applySearch();
                     }
                   }}
                   className="pl-10"
