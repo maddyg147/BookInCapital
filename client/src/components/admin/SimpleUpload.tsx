@@ -7,47 +7,109 @@ interface SimpleUploadProps {
   maxImages: number;
 }
 
+// Maximum width/height for images (to keep file size down)
+const MAX_IMAGE_SIZE = 800;
+// Maximum file size in bytes (800KB)
+const MAX_FILE_SIZE = 800 * 1024;
+
 export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Resize an image to reduce its file size
+  const resizeImage = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      // Create a FileReader to read the file
+      const reader = new FileReader();
+      
+      // Set up FileReader callbacks
+      reader.onload = (readerEvent) => {
+        // Create an image to calculate dimensions
+        const img = new Image();
+        
+        // Set up image callbacks
+        img.onload = () => {
+          // Calculate new dimensions while maintaining aspect ratio
+          let width = img.width;
+          let height = img.height;
+          
+          if (width > height) {
+            if (width > MAX_IMAGE_SIZE) {
+              height = Math.round(height * (MAX_IMAGE_SIZE / width));
+              width = MAX_IMAGE_SIZE;
+            }
+          } else {
+            if (height > MAX_IMAGE_SIZE) {
+              width = Math.round(width * (MAX_IMAGE_SIZE / height));
+              height = MAX_IMAGE_SIZE;
+            }
+          }
+          
+          // Create a canvas and resize the image
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          
+          // Draw resized image on canvas
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Could not get canvas context'));
+            return;
+          }
+          
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Convert canvas to data URL with reduced quality (0.7)
+          const dataURL = canvas.toDataURL('image/jpeg', 0.7);
+          
+          resolve(dataURL);
+        };
+        
+        img.onerror = () => {
+          reject(new Error('Failed to load image'));
+        };
+        
+        // Start loading the image
+        if (readerEvent.target?.result) {
+          img.src = readerEvent.target.result as string;
+        } else {
+          reject(new Error('Failed to read file'));
+        }
+      };
+      
+      reader.onerror = () => {
+        reject(new Error('Failed to read file'));
+      };
+      
+      // Start reading the file
+      reader.readAsDataURL(file);
+    });
+  };
+  
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
     
     setIsUploading(true);
     
     const files = Array.from(e.target.files);
     const imagesToAdd: string[] = [];
-    let processedFiles = 0;
     
-    files.forEach(file => {
-      const reader = new FileReader();
-      
-      reader.onload = () => {
-        if (reader.result) {
-          imagesToAdd.push(reader.result.toString());
+    try {
+      // Process files one at a time
+      for (const file of files) {
+        if (file.type.startsWith('image/')) {
+          // Resize and compress the image
+          const resizedImage = await resizeImage(file);
+          imagesToAdd.push(resizedImage);
         }
-        
-        processedFiles++;
-        
-        // If all files are processed, call the callback
-        if (processedFiles === files.length) {
-          onImagesUploaded(imagesToAdd);
-          setIsUploading(false);
-        }
-      };
+      }
       
-      reader.onerror = () => {
-        processedFiles++;
-        
-        // If all files are processed, call the callback
-        if (processedFiles === files.length) {
-          onImagesUploaded(imagesToAdd);
-          setIsUploading(false);
-        }
-      };
-      
-      reader.readAsDataURL(file);
-    });
+      // Call the callback with all processed images
+      onImagesUploaded(imagesToAdd);
+    } catch (error) {
+      console.error('Error processing images:', error);
+    } finally {
+      setIsUploading(false);
+    }
   };
   
   return (
@@ -55,7 +117,7 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
       {isUploading ? (
         <div className="flex items-center justify-center py-4">
           <Loader2 className="h-8 w-8 animate-spin" />
-          <span className="ml-2">Uploading...</span>
+          <span className="ml-2">Processing images (may take a moment)...</span>
         </div>
       ) : (
         <div>
@@ -67,7 +129,7 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
             className="w-full py-2"
           />
           <p className="text-sm text-muted-foreground mt-2">
-            Select up to {maxImages} images
+            Select up to {maxImages} images (they will be automatically resized)
           </p>
         </div>
       )}
