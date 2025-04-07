@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, Menu, User, Globe } from "lucide-react";
+import { Sun, Moon, Menu, User } from "lucide-react";
 import SearchBar from '@/components/search/SearchBar';
 
 const Header = () => {
@@ -63,20 +63,6 @@ const Header = () => {
 
           {/* Right navigation */}
           <div className="flex items-center space-x-2 md:space-x-4">
-            {/* Host link */}
-            <a className="hidden md:flex items-center text-sm font-medium px-3 py-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-              Become a Host
-            </a>
-            
-            {/* Globe icon */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="rounded-full hidden md:flex"
-            >
-              <Globe className="h-5 w-5" />
-            </Button>
-            
             {/* Dark mode toggle */}
             <Button
               variant="ghost"
@@ -137,9 +123,6 @@ const Header = () => {
                       Sign up
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      Host your home
-                    </DropdownMenuItem>
                     <DropdownMenuItem>
                       Help Center
                     </DropdownMenuItem>
