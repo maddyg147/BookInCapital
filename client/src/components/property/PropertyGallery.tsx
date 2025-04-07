@@ -33,7 +33,10 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
     <div className="px-6 lg:px-8 py-6">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
         {/* Main Image (Larger) */}
-        <div className="md:col-span-2 md:row-span-2 rounded-xl overflow-hidden relative group h-64 md:h-auto">
+        <div 
+          className="md:col-span-2 md:row-span-2 rounded-xl overflow-hidden relative group h-64 md:h-auto cursor-pointer"
+          onClick={() => setShowFullGallery(true)}
+        >
           <img 
             src={images[0]} 
             className="img-proportionate transition-transform duration-300 group-hover:scale-105" 
@@ -41,7 +44,10 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
           />
           
           <button 
-            onClick={() => setShowFullGallery(true)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowFullGallery(true);
+            }}
             className="absolute bottom-4 right-4 bg-white dark:bg-gray-800 p-2 rounded-md shadow-md flex items-center space-x-2 opacity-90 hover:opacity-100 transition"
           >
             <Maximize2 className="h-4 w-4" />
@@ -112,37 +118,42 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
               <button 
                 onClick={() => setShowFullGallery(false)} 
                 className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                aria-label="Close gallery"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             
-            <div className="flex-1 flex items-center justify-center bg-gray-100 dark:bg-gray-800 relative">
-              <img
-                src={images[currentImageIndex]}
-                alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
-                className="max-h-full max-w-full object-contain"
-              />
+            <div className="flex-1 flex items-center justify-center bg-gray-100 dark:bg-gray-800 relative p-4 overflow-hidden">
+              <div className="w-full h-full flex items-center justify-center overflow-hidden">
+                <img
+                  src={images[currentImageIndex]}
+                  alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
+                  className="max-h-full max-w-full object-contain"
+                />
+              </div>
               
               {images.length > 1 && (
                 <>
                   <button
                     onClick={prevImage}
-                    className="absolute left-4 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                    className="absolute left-6 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                    aria-label="Previous image"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   
                   <button
                     onClick={nextImage}
-                    className="absolute right-4 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                    className="absolute right-6 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                    aria-label="Next image"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 </>
               )}
               
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+              <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
                 {currentImageIndex + 1} / {images.length}
               </div>
             </div>
