@@ -27,7 +27,6 @@ import {
   SelectValue 
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Separator } from '@/components/ui/separator';
 import { Loader2, Upload, X, Image as ImageIcon } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -101,22 +100,18 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     categories: property?.categories || [],
     latitude: property?.latitude || '',
     longitude: property?.longitude || '',
-    images: [], // Just provide an empty array, we'll use uploadedImages state
+    images: property?.images || [], // Use existing images if editing
   };
 
-  // Initialize the form with the first render default values 
+  // Initialize the form
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      ...defaultValues,
-      images: property?.images || [] // Make sure images is an array
-    },
+    defaultValues,
   });
-  
-  // Handle file selection
+
+  // Handle image upload
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    console.log("Files selected:", files?.length);
     if (!files || files.length === 0) return;
     
     // Check if adding new files exceeds the limit
@@ -129,110 +124,44 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       return;
     }
     
-    // Set processing state to true to show loading indicator
+    // Show loading state
     setIsProcessingImages(true);
     
     const newImages: string[] = [];
-    console.log("Processing", files.length, "files");
     
-    // Convert each file to a data URL
+    // Process each file
     Array.from(files).forEach((file, index) => {
-      console.log(`Processing file ${index + 1}:`, file.name, file.type, file.size);
       const reader = new FileReader();
       
       reader.onload = (e) => {
         if (e.target?.result) {
+          // Convert file to data URL
           const dataUrl = e.target.result.toString();
-          console.log(`File ${index + 1} converted to data URL (length: ${dataUrl.length})`);
           
-          // Resize and optimize image if it's too large
-          if (dataUrl.length > 1024 * 1024) { // If larger than 1MB
-            console.log(`Optimizing large image (${(dataUrl.length / 1024 / 1024).toFixed(2)} MB)`);
-            
-            // Create an image element to load the data URL
-            const img = new Image();
-            img.onload = () => {
-              // Create a canvas to resize the image
-              const canvas = document.createElement('canvas');
-              
-              // Calculate new dimensions (max 1200px width/height while preserving aspect ratio)
-              const MAX_SIZE = 1200;
-              let width = img.width;
-              let height = img.height;
-              
-              if (width > height && width > MAX_SIZE) {
-                height = Math.round(height * (MAX_SIZE / width));
-                width = MAX_SIZE;
-              } else if (height > MAX_SIZE) {
-                width = Math.round(width * (MAX_SIZE / height));
-                height = MAX_SIZE;
-              }
-              
-              // Set canvas dimensions and draw resized image
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              
-              if (ctx) {
-                ctx.drawImage(img, 0, 0, width, height);
-                
-                // Convert to optimized JPEG data URL with quality 0.8 (80%)
-                const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                console.log(`Optimized image size: ${(optimizedDataUrl.length / 1024 / 1024).toFixed(2)} MB`);
-                
-                newImages.push(optimizedDataUrl);
-                
-                // Check if all images are processed
-                if (newImages.length === files.length) {
-                  console.log("All files processed, updating state with", newImages.length, "new images");
-                  const allImages = [...uploadedImages, ...newImages];
-                  setUploadedImages(allImages);
-                  form.setValue('images', allImages);
-                  setIsProcessingImages(false); // Reset processing state
-                  console.log("Form images value set to array of length:", allImages.length);
-                }
-              }
-            };
-            
-            img.onerror = () => {
-              console.error(`Failed to load image ${index + 1} for optimization`);
-              toast({
-                title: "Image processing error",
-                description: `Failed to optimize image. Please try a different file.`,
-                variant: "destructive",
-              });
-              setIsProcessingImages(false); // Reset processing state on error
-            };
-            
-            // Load the image data URL
-            img.src = dataUrl;
-          } else {
-            // For smaller images, use as is
-            newImages.push(dataUrl);
-            
-            // Check if all images are processed
-            if (newImages.length === files.length) {
-              console.log("All files processed, updating state with", newImages.length, "new images");
-              const allImages = [...uploadedImages, ...newImages];
-              setUploadedImages(allImages);
-              form.setValue('images', allImages);
-              setIsProcessingImages(false); // Reset processing state
-              console.log("Form images value set to array of length:", allImages.length);
-            }
+          // Add the data URL to our images array
+          newImages.push(dataUrl);
+          
+          // Check if all images have been processed
+          if (newImages.length === files.length) {
+            // Update state with all images (existing + new)
+            const allImages = [...uploadedImages, ...newImages];
+            setUploadedImages(allImages);
+            form.setValue('images', allImages);
+            setIsProcessingImages(false);
           }
         }
       };
       
-      reader.onerror = (error) => {
-        console.error(`Error reading file ${index + 1}:`, error);
+      reader.onerror = () => {
         toast({
           title: "Image upload error",
           description: `Failed to process image ${file.name}`,
           variant: "destructive",
         });
-        setIsProcessingImages(false); // Reset processing state on error
+        setIsProcessingImages(false);
       };
       
+      // Start reading the file
       reader.readAsDataURL(file);
     });
     
@@ -242,7 +171,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     }
   };
   
-  // Remove an image
+  // Remove an image at the specified index
   const removeImage = (index: number) => {
     const newImages = [...uploadedImages];
     newImages.splice(index, 1);
@@ -254,9 +183,10 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   const currentUrl = window.location.href;
   const hasDirectAdmin = directAdmin || currentUrl.includes('directAdmin=true');
   
+  // Mutation for saving the property
   const { mutate: saveProperty, isPending } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
-      // Add directAdmin parameter if it exists in the current URL
+      // Add directAdmin parameter if it exists
       const directAdminParam = hasDirectAdmin ? '?directAdmin=true' : '';
       
       if (isEditing) {
@@ -289,35 +219,27 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     }
   });
 
+  // Form submission handler
   const onSubmit = (data: FormValues) => {
-    console.log("Form submission starting with data:", {
-      title: data.title,
-      imagesFromForm: data.images?.length,
-      imagesFromState: uploadedImages?.length
-    });
-    
-    // Ensure we're using the latest uploaded images from state
+    // Ensure we're using the latest uploaded images
     const formData = {
       ...data,
-      // Make sure we use the current uploadedImages state
-      images: uploadedImages.length > 0 ? uploadedImages : data.images
+      images: uploadedImages
     };
     
-    console.log("Final form data has images array length:", formData.images?.length);
-    
-    // Check for potentially large payload
+    // Check for large payloads
     const jsonPayload = JSON.stringify(formData);
-    console.log("Form payload size:", (jsonPayload.length / 1024 / 1024).toFixed(2), "MB");
+    const payloadSizeMB = (jsonPayload.length / 1024 / 1024).toFixed(2);
     
-    if (jsonPayload.length > 10 * 1024 * 1024) {
+    if (parseFloat(payloadSizeMB) > 10) {
       toast({
         title: "Warning: Large payload",
-        description: "The images you've uploaded result in a very large data size. This might cause issues with saving.",
+        description: `The data size is ${payloadSizeMB} MB, which might cause issues with saving.`,
         variant: "destructive",
       });
     }
     
-    // Submit property data with the images
+    // Submit the form data
     saveProperty(formData);
   };
 
@@ -567,12 +489,6 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                     </span>
                   </div>
                 </Button>
-                
-                {/* Help text to improve user experience */}
-                <p className="text-sm text-muted-foreground mt-2">
-                  Images are automatically resized and optimized for better performance.
-                  Larger images may take a few seconds to process.
-                </p>
                 
                 {/* Image preview */}
                 {uploadedImages.length > 0 && (
