@@ -18,8 +18,7 @@ import {
   Search, 
   MapPin, 
   Calendar as CalendarIcon, 
-  Users,
-  X
+  Users
 } from 'lucide-react';
 
 const POPULAR_LOCATIONS = [
@@ -105,14 +104,6 @@ const SearchModal = () => {
       <DialogContent className="sm:max-w-[550px] p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-0">
           <DialogTitle className="text-xl font-bold">Search</DialogTitle>
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="absolute right-4 top-4 rounded-full" 
-            onClick={closeSearchModal}
-          >
-            <X className="h-4 w-4" />
-          </Button>
         </DialogHeader>
 
         <Tabs 
