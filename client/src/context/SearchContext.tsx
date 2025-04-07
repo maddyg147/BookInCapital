@@ -19,6 +19,11 @@ interface SearchContextType {
   setActiveTab: (tab: 'location' | 'dates' | 'guests') => void;
   resetSearch: () => void;
   applySearch: () => void;
+  
+  // Filter clearing methods
+  clearLocation: () => void;
+  clearDates: () => void;
+  clearGuests: () => void;
 }
 
 const SearchContext = createContext<SearchContextType | undefined>(undefined);
@@ -54,6 +59,14 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
     setGuests(1);
   };
 
+  // Clear individual filters
+  const clearLocation = () => setLocation('Anywhere');
+  const clearDates = () => {
+    setCheckIn(null);
+    setCheckOut(null);
+  };
+  const clearGuests = () => setGuests(1);
+
   // Apply search and close modal
   const applySearch = () => {
     // Close the search modal
@@ -87,7 +100,10 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
     closeSearchModal,
     setActiveTab,
     resetSearch,
-    applySearch
+    applySearch,
+    clearLocation,
+    clearDates,
+    clearGuests
   };
 
   return (

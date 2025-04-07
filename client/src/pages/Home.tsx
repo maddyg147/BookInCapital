@@ -4,7 +4,7 @@ import { Property } from '@shared/schema';
 import CategoryFilter from '@/components/home/CategoryFilter';
 import PropertyCard, { PropertyCardSkeleton } from '@/components/home/PropertyCard';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { useSearch } from '@/context/SearchContext';
 
 const Home = () => {
@@ -50,29 +50,50 @@ const Home = () => {
     }).format(date);
   };
 
+  // Get additional search methods for clearing filters
+  const { clearLocation, clearDates, clearGuests } = useSearch();
+
   // Create search summary if filters are applied
   const hasFilters = location !== 'Anywhere' || guests > 1 || checkIn !== null || checkOut !== null;
   const searchSummary = hasFilters ? (
     <div className="flex flex-wrap items-center gap-2 mb-4 text-sm">
       <span className="font-medium">Filters applied:</span>
       {location !== 'Anywhere' && (
-        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full flex items-center gap-1">
           {location}
+          <button 
+            onClick={clearLocation}
+            className="ml-1 p-0.5 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full"
+            aria-label="Clear location filter"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </span>
       )}
-      {checkIn && (
-        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
-          Check-in: {formatDateString(checkIn)}
-        </span>
-      )}
-      {checkOut && (
-        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
-          Check-out: {formatDateString(checkOut)}
+      {(checkIn || checkOut) && (
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full flex items-center gap-1">
+          {checkIn ? `Check-in: ${formatDateString(checkIn)}` : ''} 
+          {checkIn && checkOut ? ' - ' : ''}
+          {checkOut ? `Check-out: ${formatDateString(checkOut)}` : ''}
+          <button 
+            onClick={clearDates}
+            className="ml-1 p-0.5 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full"
+            aria-label="Clear dates filter"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </span>
       )}
       {guests > 1 && (
-        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full flex items-center gap-1">
           {guests} guests
+          <button 
+            onClick={clearGuests}
+            className="ml-1 p-0.5 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full"
+            aria-label="Clear guests filter"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </span>
       )}
     </div>
