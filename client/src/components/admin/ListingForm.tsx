@@ -84,8 +84,9 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   const queryClient = useQueryClient();
   const isEditing = !!property;
 
-  // State for managing uploaded images
+  // State for managing uploaded images and loading state
   const [uploadedImages, setUploadedImages] = useState<string[]>(property?.images || []);
+  const [isProcessingImages, setIsProcessingImages] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const defaultValues: FormValues = {
@@ -115,6 +116,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   // Handle file selection
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
+    console.log("Files selected:", files?.length);
     if (!files || files.length === 0) return;
     
     // Check if adding new files exceeds the limit
@@ -127,24 +129,110 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       return;
     }
     
+    // Set processing state to true to show loading indicator
+    setIsProcessingImages(true);
+    
     const newImages: string[] = [];
+    console.log("Processing", files.length, "files");
     
     // Convert each file to a data URL
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file, index) => {
+      console.log(`Processing file ${index + 1}:`, file.name, file.type, file.size);
       const reader = new FileReader();
+      
       reader.onload = (e) => {
         if (e.target?.result) {
           const dataUrl = e.target.result.toString();
-          newImages.push(dataUrl);
+          console.log(`File ${index + 1} converted to data URL (length: ${dataUrl.length})`);
           
-          // If all files have been processed, update state
-          if (newImages.length === files.length) {
-            const allImages = [...uploadedImages, ...newImages];
-            setUploadedImages(allImages);
-            form.setValue('images', allImages);
+          // Resize and optimize image if it's too large
+          if (dataUrl.length > 1024 * 1024) { // If larger than 1MB
+            console.log(`Optimizing large image (${(dataUrl.length / 1024 / 1024).toFixed(2)} MB)`);
+            
+            // Create an image element to load the data URL
+            const img = new Image();
+            img.onload = () => {
+              // Create a canvas to resize the image
+              const canvas = document.createElement('canvas');
+              
+              // Calculate new dimensions (max 1200px width/height while preserving aspect ratio)
+              const MAX_SIZE = 1200;
+              let width = img.width;
+              let height = img.height;
+              
+              if (width > height && width > MAX_SIZE) {
+                height = Math.round(height * (MAX_SIZE / width));
+                width = MAX_SIZE;
+              } else if (height > MAX_SIZE) {
+                width = Math.round(width * (MAX_SIZE / height));
+                height = MAX_SIZE;
+              }
+              
+              // Set canvas dimensions and draw resized image
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              
+              if (ctx) {
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // Convert to optimized JPEG data URL with quality 0.8 (80%)
+                const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                console.log(`Optimized image size: ${(optimizedDataUrl.length / 1024 / 1024).toFixed(2)} MB`);
+                
+                newImages.push(optimizedDataUrl);
+                
+                // Check if all images are processed
+                if (newImages.length === files.length) {
+                  console.log("All files processed, updating state with", newImages.length, "new images");
+                  const allImages = [...uploadedImages, ...newImages];
+                  setUploadedImages(allImages);
+                  form.setValue('images', allImages);
+                  setIsProcessingImages(false); // Reset processing state
+                  console.log("Form images value set to array of length:", allImages.length);
+                }
+              }
+            };
+            
+            img.onerror = () => {
+              console.error(`Failed to load image ${index + 1} for optimization`);
+              toast({
+                title: "Image processing error",
+                description: `Failed to optimize image. Please try a different file.`,
+                variant: "destructive",
+              });
+              setIsProcessingImages(false); // Reset processing state on error
+            };
+            
+            // Load the image data URL
+            img.src = dataUrl;
+          } else {
+            // For smaller images, use as is
+            newImages.push(dataUrl);
+            
+            // Check if all images are processed
+            if (newImages.length === files.length) {
+              console.log("All files processed, updating state with", newImages.length, "new images");
+              const allImages = [...uploadedImages, ...newImages];
+              setUploadedImages(allImages);
+              form.setValue('images', allImages);
+              setIsProcessingImages(false); // Reset processing state
+              console.log("Form images value set to array of length:", allImages.length);
+            }
           }
         }
       };
+      
+      reader.onerror = (error) => {
+        console.error(`Error reading file ${index + 1}:`, error);
+        toast({
+          title: "Image upload error",
+          description: `Failed to process image ${file.name}`,
+          variant: "destructive",
+        });
+        setIsProcessingImages(false); // Reset processing state on error
+      };
+      
       reader.readAsDataURL(file);
     });
     
@@ -202,12 +290,32 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   });
 
   const onSubmit = (data: FormValues) => {
+    console.log("Form submission starting with data:", {
+      title: data.title,
+      imagesFromForm: data.images?.length,
+      imagesFromState: uploadedImages?.length
+    });
+    
     // Ensure we're using the latest uploaded images from state
     const formData = {
       ...data,
       // Make sure we use the current uploadedImages state
       images: uploadedImages.length > 0 ? uploadedImages : data.images
     };
+    
+    console.log("Final form data has images array length:", formData.images?.length);
+    
+    // Check for potentially large payload
+    const jsonPayload = JSON.stringify(formData);
+    console.log("Form payload size:", (jsonPayload.length / 1024 / 1024).toFixed(2), "MB");
+    
+    if (jsonPayload.length > 10 * 1024 * 1024) {
+      toast({
+        title: "Warning: Large payload",
+        description: "The images you've uploaded result in a very large data size. This might cause issues with saving.",
+        variant: "destructive",
+      });
+    }
     
     // Submit property data with the images
     saveProperty(formData);
@@ -440,16 +548,31 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                   variant="outline"
                   className="w-full h-24 border-dashed"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadedImages.length >= MAX_IMAGES}
+                  disabled={uploadedImages.length >= MAX_IMAGES || isProcessingImages}
                 >
                   <div className="flex flex-col items-center justify-center text-muted-foreground">
-                    <Upload className="h-8 w-8 mb-2" />
-                    <span>Click to upload images</span>
+                    {isProcessingImages ? (
+                      <>
+                        <Loader2 className="h-8 w-8 mb-2 animate-spin" />
+                        <span>Processing images...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-8 w-8 mb-2" />
+                        <span>Click to upload images</span>
+                      </>
+                    )}
                     <span className="text-xs mt-1">
                       {uploadedImages.length}/{MAX_IMAGES} images
                     </span>
                   </div>
                 </Button>
+                
+                {/* Help text to improve user experience */}
+                <p className="text-sm text-muted-foreground mt-2">
+                  Images are automatically resized and optimized for better performance.
+                  Larger images may take a few seconds to process.
+                </p>
                 
                 {/* Image preview */}
                 {uploadedImages.length > 0 && (
