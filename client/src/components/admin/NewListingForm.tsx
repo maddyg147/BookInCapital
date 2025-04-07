@@ -130,6 +130,10 @@ const NewListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) 
       // Add directAdmin parameter if it exists
       const directAdminParam = hasDirectAdmin ? '?directAdmin=true' : '';
       
+      // Log the actual API endpoint and data size for debugging
+      const imagesSize = data.images ? (JSON.stringify(data.images).length / (1024 * 1024)).toFixed(2) : '0';
+      console.log(`Using direct admin access: ${hasDirectAdmin}, Total images size: ${imagesSize}MB`);
+      
       if (isEditing) {
         return apiRequest('PUT', `/api/properties/${property.id}${directAdminParam}`, data);
       } else {
