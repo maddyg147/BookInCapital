@@ -7,10 +7,8 @@ interface SimpleUploadProps {
   maxImages: number;
 }
 
-// Maximum width/height for images (to keep file size down)
-const MAX_IMAGE_SIZE = 800;
-// Maximum file size in bytes (800KB)
-const MAX_FILE_SIZE = 800 * 1024;
+// Use Full HD 1080p resolution
+const MAX_IMAGE_SIZE = 1920;
 
 export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
@@ -58,8 +56,8 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
           
           ctx.drawImage(img, 0, 0, width, height);
           
-          // Convert canvas to data URL with reduced quality (0.7)
-          const dataURL = canvas.toDataURL('image/jpeg', 0.7);
+          // Convert canvas to data URL with high quality (0.95)
+          const dataURL = canvas.toDataURL('image/jpeg', 0.95);
           
           resolve(dataURL);
         };
@@ -129,7 +127,7 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
             className="w-full py-2"
           />
           <p className="text-sm text-muted-foreground mt-2">
-            Select up to {maxImages} images (they will be automatically resized)
+            Select up to {maxImages} images (maintains full HD quality)
           </p>
         </div>
       )}
