@@ -180,6 +180,14 @@ const SearchModal = () => {
                     if (range) {
                       setCheckIn(range.from || null);
                       setCheckOut(range.to || null);
+                      
+                      // If the user has selected both dates, automatically close the calendar
+                      // by changing to the guests tab
+                      if (range.from && range.to) {
+                        setTimeout(() => {
+                          handleTabChange('guests');
+                        }, 300);
+                      }
                     } else {
                       setCheckIn(null);
                       setCheckOut(null);

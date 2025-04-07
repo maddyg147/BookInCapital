@@ -216,6 +216,14 @@ const BookingForm = ({ property }: BookingFormProps) => {
                         // Close this popover automatically
                         document.body.click();
                         
+                        // Make sure popover closes by directly closing it
+                        const closeButtons = document.querySelectorAll('[data-state="open"] [aria-label="Close"]');
+                        closeButtons.forEach(button => {
+                          if (button instanceof HTMLElement) {
+                            button.click();
+                          }
+                        });
+                        
                         // Add a small delay before showing the checkout popover
                         setTimeout(() => {
                           // Find and click the checkout button to open its popover
@@ -272,7 +280,15 @@ const BookingForm = ({ property }: BookingFormProps) => {
                       if (date) {
                         setCheckOut(date);
                         // Close the popover after selecting a checkout date
-                        document.body.click(); // This will close the popover
+                        document.body.click(); // This will close the popover 
+                        
+                        // Make sure popover closes by directly closing it
+                        const closeButtons = document.querySelectorAll('[data-state="open"] [aria-label="Close"]');
+                        closeButtons.forEach(button => {
+                          if (button instanceof HTMLElement) {
+                            button.click();
+                          }
+                        });
                         
                         // Add a small delay before highlighting the guest selection area
                         setTimeout(() => {
