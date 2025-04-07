@@ -406,9 +406,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Send confirmation email asynchronously (don't await)
         sendBookingConfirmation(booking, property, booking.contactInfo)
           .then(emailResult => {
-            console.log("Booking confirmation email sent:", emailResult);
+            console.log("======================================================");
+            console.log("BOOKING CONFIRMATION EMAIL SENT:", emailResult.success ? "SUCCESS" : "FAILED");
             if (emailResult.previewUrl) {
-              console.log("Email preview URL:", emailResult.previewUrl);
+              console.log("EMAIL PREVIEW URL: " + emailResult.previewUrl);
+              console.log("======================================================");
             }
           })
           .catch(err => {

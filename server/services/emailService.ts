@@ -141,8 +141,10 @@ export const sendBookingConfirmation = async (
     
     const info = await transporter.sendMail(mailOptions);
     
-    console.log('Booking confirmation email sent successfully');
-    console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    console.log('======================================================');
+    console.log('BOOKING CONFIRMATION EMAIL SENT SUCCESSFULLY');
+    console.log('EMAIL PREVIEW URL: %s', nodemailer.getTestMessageUrl(info));
+    console.log('======================================================');
     
     return {
       success: true,
@@ -214,8 +216,10 @@ export const sendWelcomeEmail = async (email: string, name: string) => {
     
     const info = await transporter.sendMail(mailOptions);
     
-    console.log('Welcome email sent successfully');
-    console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    console.log('======================================================');
+    console.log('WELCOME EMAIL SENT SUCCESSFULLY');
+    console.log('EMAIL PREVIEW URL: %s', nodemailer.getTestMessageUrl(info));
+    console.log('======================================================');
     
     return {
       success: true,
