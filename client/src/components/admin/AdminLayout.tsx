@@ -56,7 +56,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                           className={cn(
                             isActive
                               ? 'bg-gray-100 dark:bg-gray-700 text-primary dark:text-primary'
-                              : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700',
+                              : 'text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700',
                             'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
                           )}
                         >
@@ -64,7 +64,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                             className={cn(
                               isActive
                                 ? 'text-primary dark:text-primary'
-                                : 'text-gray-400 dark:text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300',
+                                : 'text-gray-400 dark:text-gray-300 group-hover:text-gray-500 dark:group-hover:text-gray-200',
                               'mr-3 h-5 w-5'
                             )}
                             aria-hidden="true"
@@ -78,7 +78,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                 <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                   <div className="flex items-center space-x-4">
                     <Link href="/">
-                      <a className="flex items-center text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                      <a className="flex items-center text-sm font-medium text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white">
                         <Home className="h-5 w-5 mr-2" />
                         Back to site
                       </a>
@@ -86,7 +86,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                   </div>
                   <button
                     onClick={() => logout()}
-                    className="mt-3 flex items-center text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                    className="mt-3 flex items-center text-sm font-medium text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white"
                   >
                     <LogOut className="h-5 w-5 mr-2" />
                     Logout
@@ -106,7 +106,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                   <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">{title}</h1>
                   <div className="md:hidden">
                     <Link href="/">
-                      <a className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                      <a className="text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white">
                         <Home className="h-6 w-6" />
                       </a>
                     </Link>
