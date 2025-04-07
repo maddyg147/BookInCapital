@@ -1,73 +1,110 @@
 import { useState, useEffect } from 'react';
 import { Property } from '@shared/schema';
 import { MapPin } from 'lucide-react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-
-// Fix Leaflet default marker icon issue
-// This is needed because the marker icons can't be found when bundled
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
-});
-
-// Custom pin icon
-const customIcon = new L.Icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
 
 interface PropertyMapProps {
   property: Property;
 }
 
 const PropertyMap = ({ property }: PropertyMapProps) => {
-  const [isMapLoaded, setIsMapLoaded] = useState(false);
-  const [hasCoordinates, setHasCoordinates] = useState(false);
   const [mapCenter, setMapCenter] = useState<[number, number]>([0, 0]);
+  const [map, setMap] = useState<any>(null);
   
   useEffect(() => {
-    // Check if the property has valid coordinates
-    if (property.latitude && property.longitude) {
-      setHasCoordinates(true);
-      setMapCenter([parseFloat(property.latitude), parseFloat(property.longitude)]);
-    } else {
-      // Default coordinates if not available - use a placeholder location
-      const defaultCoordinates: Record<string, [number, number]> = {
-        "Los Angeles": [34.0522, -118.2437],
-        "Aspen": [39.1911, -106.8175],
-        "Malibu": [34.0259, -118.7798],
-        "Big Bear": [34.2439, -116.9114],
-        "Tuscany": [43.7711, 11.2486],
-        "Portland": [45.5152, -122.6784],
-        "Edinburgh": [55.9533, -3.1883],
-        "Miami": [25.7617, -80.1918],
-        "Rovaniemi": [66.5039, 25.7294],
-        "Sedona": [34.8697, -111.7610]
-      };
-      
-      // Try to find a match for the location in our default coordinates
-      const locationKey = Object.keys(defaultCoordinates).find(
-        key => property.location.includes(key)
-      );
-      
-      if (locationKey) {
-        setHasCoordinates(true);
-        setMapCenter(defaultCoordinates[locationKey]);
+    // This is needed to ensure we only import Leaflet on the client side
+    // because Leaflet accesses window/document which don't exist during SSR
+    import('leaflet').then(L => {
+      // Fix Leaflet default marker icon issue
+      delete (L.Icon.Default.prototype as any)._getIconUrl;
+      L.Icon.Default.mergeOptions({
+        iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
+        iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+        shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+      });
+
+      // Custom pin icon
+      const customIcon = new L.Icon({
+        iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+        iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
+        shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+      });
+
+      // Check if the property has valid coordinates
+      let center: [number, number];
+      if (property.latitude && property.longitude) {
+        center = [parseFloat(property.latitude), parseFloat(property.longitude)];
       } else {
-        // If no match, use a global default (New York City)
-        setMapCenter([40.7128, -74.0060]);
+        // Default coordinates if not available - use a placeholder location
+        const defaultCoordinates: Record<string, [number, number]> = {
+          "Los Angeles": [34.0522, -118.2437],
+          "Aspen": [39.1911, -106.8175],
+          "Malibu": [34.0259, -118.7798],
+          "Big Bear": [34.2439, -116.9114],
+          "Tuscany": [43.7711, 11.2486],
+          "Portland": [45.5152, -122.6784],
+          "Edinburgh": [55.9533, -3.1883],
+          "Miami": [25.7617, -80.1918],
+          "Rovaniemi": [66.5039, 25.7294],
+          "Sedona": [34.8697, -111.7610]
+        };
+        
+        // Try to find a match for the location in our default coordinates
+        const locationKey = Object.keys(defaultCoordinates).find(
+          key => property.location.includes(key)
+        );
+        
+        if (locationKey) {
+          center = defaultCoordinates[locationKey];
+        } else {
+          // If no match, use a global default (New York City)
+          center = [40.7128, -74.0060];
+        }
       }
-    }
-  }, [property]);
+      
+      setMapCenter(center);
+
+      // Create map
+      if (!map) {
+        // Initialize map if it doesn't already exist
+        const mapContainer = document.getElementById('mapContainer');
+        if (mapContainer) {
+          // Clear previous map if it exists
+          mapContainer.innerHTML = '';
+          const newMap = L.map(mapContainer).setView(center, 13);
+          
+          // Add tile layer
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          }).addTo(newMap);
+          
+          // Add marker
+          const marker = L.marker(center, { icon: customIcon }).addTo(newMap);
+          marker.bindPopup(`
+            <b>${property.location}</b><br>
+            <span style="font-size: 12px;">Exact location provided after booking</span>
+          `);
+          
+          setMap(newMap);
+        }
+      } else {
+        // Update existing map
+        map.setView(center, 13);
+      }
+    });
+
+    // Cleanup map on unmount
+    return () => {
+      if (map) {
+        map.remove();
+        setMap(null);
+      }
+    };
+  }, [property, map]);
   
   // Get an image of the area from Unsplash based on the location
   const getLocationImage = () => {
@@ -89,25 +126,8 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
       <p className="mb-4 text-gray-700 dark:text-gray-300">{property.location}</p>
       
       <div className="w-full h-[400px] rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-700 relative">
-        {/* Interactive Map using Leaflet */}
-        <MapContainer 
-          center={mapCenter} 
-          zoom={13} 
-          scrollWheelZoom={false}
-          style={{ height: '100%', width: '100%', zIndex: 10 }}
-          className="z-10"
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <Marker position={mapCenter} icon={customIcon}>
-            <Popup>
-              {property.location} <br />
-              <span className="text-sm text-gray-600">Exact location provided after booking</span>
-            </Popup>
-          </Marker>
-        </MapContainer>
+        {/* Map container for Leaflet */}
+        <div id="mapContainer" className="w-full h-full z-10"></div>
         
         {/* Semi-transparent overlay */}
         <div className="absolute inset-0 pointer-events-none">
