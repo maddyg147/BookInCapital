@@ -84,7 +84,7 @@ const SearchModal = () => {
   };
 
   // Increment/decrement guests
-  const incrementGuests = () => setGuests(Math.min(guests + 1, 16));
+  const incrementGuests = () => setGuests(guests + 1);
   const decrementGuests = () => setGuests(Math.max(guests - 1, 1));
 
   // Format date for display
@@ -233,7 +233,6 @@ const SearchModal = () => {
                     variant="outline" 
                     size="icon" 
                     onClick={incrementGuests}
-                    disabled={guests >= 16}
                   >
                     <Plus className="h-4 w-4" />
                   </Button>

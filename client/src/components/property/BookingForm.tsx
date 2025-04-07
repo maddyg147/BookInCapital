@@ -16,7 +16,7 @@ import { Property } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Check, Calendar as CalendarIcon2, Mail, Phone, MapPin } from 'lucide-react';
+import { CalendarIcon, Check, Calendar as CalendarIcon2, Mail, Phone, MapPin, Plus, Minus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // Form schema for guest information
@@ -274,18 +274,17 @@ const BookingForm = ({ property }: BookingFormProps) => {
                         // Close the popover after selecting a checkout date
                         document.body.click(); // This will close the popover
                         
-                        // Add a small delay before focusing on guest selection
+                        // Add a small delay before highlighting the guest selection area
                         setTimeout(() => {
-                          // Find and click the guest select to focus on it
+                          // Find the guest select container
                           const guestSelect = document.querySelector('[data-testid="guest-select"]') as HTMLElement;
                           if (guestSelect) {
-                            // Add a visual highlight before clicking
-                            guestSelect.classList.add('ring-2', 'ring-primary', 'transition-all');
-                            guestSelect.click();
+                            // Add a visual highlight to draw attention
+                            guestSelect.classList.add('ring-2', 'ring-primary', 'transition-all', 'rounded-md');
                             
                             // Remove the highlight after a short delay
                             setTimeout(() => {
-                              guestSelect.classList.remove('ring-2', 'ring-primary');
+                              guestSelect.classList.remove('ring-2', 'ring-primary', 'rounded-md');
                             }, 1500);
                           }
                         }, 100);
@@ -300,18 +299,30 @@ const BookingForm = ({ property }: BookingFormProps) => {
           </div>
           <div className="border-t border-gray-300 dark:border-gray-700 p-3">
             <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">GUESTS</label>
-            <Select value={guests.toString()} onValueChange={(value) => setGuests(parseInt(value))}>
-              <SelectTrigger className="bg-transparent" data-testid="guest-select">
-                <SelectValue placeholder="Select number of guests" />
-              </SelectTrigger>
-              <SelectContent>
-                {Array.from({ length: Math.min(10, property.maxGuests || 10) }, (_, i) => i + 1).map((num) => (
-                  <SelectItem key={num} value={num.toString()}>
-                    {num} {num === 1 ? 'guest' : 'guests'}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center justify-between" data-testid="guest-select">
+              <div className="text-sm font-medium">
+                {guests} {guests === 1 ? 'guest' : 'guests'}
+              </div>
+              <div className="flex items-center gap-3">
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="h-8 w-8"
+                  onClick={() => setGuests(prev => Math.max(1, prev - 1))}
+                  disabled={guests <= 1}
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => setGuests(prev => prev + 1)}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
         
