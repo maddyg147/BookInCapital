@@ -372,17 +372,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Get property info for email
         const property = await storage.getProperty(booking.propertyId);
         if (property && booking.contactInfo) {
-          // Send confirmation email asynchronously (don't await)
-          sendBookingConfirmation(booking, property, booking.contactInfo)
-            .then(emailResult => {
-              console.log("Booking confirmation email sent:", emailResult);
-              if (emailResult.previewUrl) {
-                console.log("Email preview URL:", emailResult.previewUrl);
-              }
-            })
-            .catch(err => {
-              console.error("Failed to send booking confirmation email:", err);
-            });
+          // Send confirmation email and wait for the result
+          const emailResult = await sendBookingConfirmation(booking, property, booking.contactInfo);
+          
+          console.log("\n\n======================================================");
+          console.log("BOOKING CONFIRMATION EMAIL SENT:", emailResult.success ? "SUCCESS" : "FAILED");
+          
+          if (emailResult.previewUrl) {
+            console.log("\n📧 EMAIL PREVIEW URL: " + emailResult.previewUrl);
+            console.log("\nCOPY THIS URL TO VIEW THE EMAIL IN YOUR BROWSER 👆");
+            console.log("======================================================\n\n");
+          }
         }
         
         return res.status(201).json(booking);
@@ -403,19 +403,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get property info for email
       const property = await storage.getProperty(booking.propertyId);
       if (property && booking.contactInfo) {
-        // Send confirmation email asynchronously (don't await)
-        sendBookingConfirmation(booking, property, booking.contactInfo)
-          .then(emailResult => {
-            console.log("======================================================");
-            console.log("BOOKING CONFIRMATION EMAIL SENT:", emailResult.success ? "SUCCESS" : "FAILED");
-            if (emailResult.previewUrl) {
-              console.log("EMAIL PREVIEW URL: " + emailResult.previewUrl);
-              console.log("======================================================");
-            }
-          })
-          .catch(err => {
-            console.error("Failed to send booking confirmation email:", err);
-          });
+        // Send confirmation email and wait for the result
+        const emailResult = await sendBookingConfirmation(booking, property, booking.contactInfo);
+        
+        console.log("\n\n======================================================");
+        console.log("BOOKING CONFIRMATION EMAIL SENT:", emailResult.success ? "SUCCESS" : "FAILED");
+        
+        if (emailResult.previewUrl) {
+          console.log("\n📧 EMAIL PREVIEW URL: " + emailResult.previewUrl);
+          console.log("\nCOPY THIS URL TO VIEW THE EMAIL IN YOUR BROWSER 👆");
+          console.log("======================================================\n\n");
+        }
       }
       
       res.status(201).json(booking);
