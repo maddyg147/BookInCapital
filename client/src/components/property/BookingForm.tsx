@@ -213,16 +213,34 @@ const BookingForm = ({ property }: BookingFormProps) => {
                         // Automatically switch to check-out selection after selecting check-in
                         setDateSelectionMode('checkOut');
                         
-                        // Close this popover automatically
+                        // Force close any open popovers
                         document.body.click();
                         
-                        // Make sure popover closes by directly closing it
+                        // First approach: use DOM manipulation to force-close popovers
+                        const radixPoppers = document.querySelectorAll('[data-radix-popper-content-wrapper]');
+                        radixPoppers.forEach(popper => {
+                          if (popper instanceof HTMLElement) {
+                            popper.style.display = 'none';
+                            popper.style.visibility = 'hidden';
+                          }
+                        });
+                        
+                        // Second approach: click any close buttons
                         const closeButtons = document.querySelectorAll('[data-state="open"] [aria-label="Close"]');
                         closeButtons.forEach(button => {
                           if (button instanceof HTMLElement) {
                             button.click();
                           }
                         });
+                        
+                        // Third approach: use escape key to close dialogs
+                        document.dispatchEvent(new KeyboardEvent('keydown', {
+                          key: 'Escape',
+                          code: 'Escape',
+                          keyCode: 27,
+                          which: 27,
+                          bubbles: true
+                        }));
                         
                         // Add a small delay before showing the checkout popover
                         setTimeout(() => {
@@ -231,7 +249,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                           if (checkoutButton) {
                             checkoutButton.click();
                           }
-                        }, 100);
+                        }, 200);
                       }
                     }}
                     disabled={(date) => date < new Date()}
@@ -279,16 +297,35 @@ const BookingForm = ({ property }: BookingFormProps) => {
                     onSelect={(date) => {
                       if (date) {
                         setCheckOut(date);
-                        // Close the popover after selecting a checkout date
-                        document.body.click(); // This will close the popover 
                         
-                        // Make sure popover closes by directly closing it
+                        // Force close any open popovers
+                        document.body.click();
+                        
+                        // First approach: use DOM manipulation to force-close popovers
+                        const radixPoppers = document.querySelectorAll('[data-radix-popper-content-wrapper]');
+                        radixPoppers.forEach(popper => {
+                          if (popper instanceof HTMLElement) {
+                            popper.style.display = 'none';
+                            popper.style.visibility = 'hidden';
+                          }
+                        });
+                        
+                        // Second approach: click any close buttons
                         const closeButtons = document.querySelectorAll('[data-state="open"] [aria-label="Close"]');
                         closeButtons.forEach(button => {
                           if (button instanceof HTMLElement) {
                             button.click();
                           }
                         });
+                        
+                        // Third approach: use escape key to close dialogs
+                        document.dispatchEvent(new KeyboardEvent('keydown', {
+                          key: 'Escape',
+                          code: 'Escape',
+                          keyCode: 27,
+                          which: 27,
+                          bubbles: true
+                        }));
                         
                         // Add a small delay before highlighting the guest selection area
                         setTimeout(() => {
@@ -303,7 +340,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                               guestSelect.classList.remove('ring-2', 'ring-primary', 'rounded-md');
                             }, 1500);
                           }
-                        }, 100);
+                        }, 200);
                       }
                     }}
                     disabled={(date) => !checkIn || date <= checkIn}

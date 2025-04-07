@@ -181,12 +181,40 @@ const SearchModal = () => {
                       setCheckIn(range.from || null);
                       setCheckOut(range.to || null);
                       
-                      // If the user has selected both dates, automatically close the calendar
-                      // by changing to the guests tab
+                      // If the user has selected both dates, automatically move to the guests tab
                       if (range.from && range.to) {
+                        // Use state update with callback to ensure we only attempt to switch tabs
+                        // after the state has been updated
                         setTimeout(() => {
                           handleTabChange('guests');
-                        }, 300);
+                          
+                          // Force close any open popovers/dialogs
+                          const openElements = document.querySelectorAll('[data-state="open"]');
+                          openElements.forEach(el => {
+                            const closeButton = el.querySelector('[aria-label="Close"]');
+                            if (closeButton instanceof HTMLElement) {
+                              closeButton.click();
+                            }
+                          });
+                          
+                          // Use direct DOM manipulation to force-close any open popovers/dialogs
+                          const radixPoppers = document.querySelectorAll('[data-radix-popper-content-wrapper]');
+                          radixPoppers.forEach(popper => {
+                            if (popper instanceof HTMLElement) {
+                              popper.style.display = 'none';
+                              popper.style.visibility = 'hidden';
+                            }
+                          });
+                          
+                          // Use escape key as a fallback method
+                          document.dispatchEvent(new KeyboardEvent('keydown', {
+                            key: 'Escape',
+                            code: 'Escape',
+                            keyCode: 27,
+                            which: 27,
+                            bubbles: true
+                          }));
+                        }, 10);
                       }
                     } else {
                       setCheckIn(null);
