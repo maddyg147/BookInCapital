@@ -273,6 +273,22 @@ const BookingForm = ({ property }: BookingFormProps) => {
                         setCheckOut(date);
                         // Close the popover after selecting a checkout date
                         document.body.click(); // This will close the popover
+                        
+                        // Add a small delay before focusing on guest selection
+                        setTimeout(() => {
+                          // Find and click the guest select to focus on it
+                          const guestSelect = document.querySelector('[data-testid="guest-select"]') as HTMLElement;
+                          if (guestSelect) {
+                            // Add a visual highlight before clicking
+                            guestSelect.classList.add('ring-2', 'ring-primary', 'transition-all');
+                            guestSelect.click();
+                            
+                            // Remove the highlight after a short delay
+                            setTimeout(() => {
+                              guestSelect.classList.remove('ring-2', 'ring-primary');
+                            }, 1500);
+                          }
+                        }, 100);
                       }
                     }}
                     disabled={(date) => !checkIn || date <= checkIn}
@@ -285,7 +301,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
           <div className="border-t border-gray-300 dark:border-gray-700 p-3">
             <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">GUESTS</label>
             <Select value={guests.toString()} onValueChange={(value) => setGuests(parseInt(value))}>
-              <SelectTrigger className="bg-transparent">
+              <SelectTrigger className="bg-transparent" data-testid="guest-select">
                 <SelectValue placeholder="Select number of guests" />
               </SelectTrigger>
               <SelectContent>
