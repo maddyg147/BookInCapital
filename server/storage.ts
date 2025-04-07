@@ -160,7 +160,7 @@ export class MemStorage implements IStorage {
         ],
         bedrooms: 4,
         bathrooms: 3,
-        maxGuests: 8,
+        maxGuests: 10,
         amenities: ["Wifi", "Kitchen", "TV", "Pool", "Free parking", "Air conditioning"],
         categories: ["Amazing views", "Luxe"]
       },

@@ -305,7 +305,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 <SelectValue placeholder="Select number of guests" />
               </SelectTrigger>
               <SelectContent>
-                {[...Array(property.maxGuests)].map((_, index) => (
+                {[...Array(Math.min(10, property.maxGuests || 10))].map((_, index) => (
                   <SelectItem key={index + 1} value={(index + 1).toString()}>
                     {index + 1} {index === 0 ? 'guest' : 'guests'}
                   </SelectItem>
