@@ -162,7 +162,9 @@ export class MemStorage implements IStorage {
         bathrooms: 3,
         maxGuests: 10,
         amenities: ["Wifi", "Kitchen", "TV", "Pool", "Free parking", "Air conditioning"],
-        categories: ["Amazing views", "Luxe"]
+        categories: ["Amazing views", "Luxe"],
+        latitude: "34.0522",
+        longitude: "-118.2437"
       },
       {
         title: "Luxury Mountain Retreat",
@@ -178,7 +180,9 @@ export class MemStorage implements IStorage {
         bathrooms: 2,
         maxGuests: 6,
         amenities: ["Wifi", "Kitchen", "TV", "Hot tub", "Fireplace", "Mountain view"],
-        categories: ["Cabins", "Amazing views"]
+        categories: ["Cabins", "Amazing views"],
+        latitude: "39.1911",
+        longitude: "-106.8175"
       },
       {
         title: "Beachfront Cottage",
@@ -194,7 +198,9 @@ export class MemStorage implements IStorage {
         bathrooms: 1,
         maxGuests: 4,
         amenities: ["Wifi", "Kitchen", "Beach access", "Ocean view", "Air conditioning"],
-        categories: ["Beach", "Amazing views"]
+        categories: ["Beach", "Amazing views"],
+        latitude: "34.0259",
+        longitude: "-118.7798"
       },
       {
         title: "Cozy Mountain Cabin",
