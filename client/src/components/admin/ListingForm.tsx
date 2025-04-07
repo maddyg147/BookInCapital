@@ -111,11 +111,19 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
 
   // Handle image upload
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    console.log("📸 handleFileChange called");
+    
     const files = e.target.files;
-    if (!files || files.length === 0) return;
+    console.log("📸 Files:", files ? files.length : 0, "available");
+    
+    if (!files || files.length === 0) {
+      console.log("📸 No files selected, returning early");
+      return;
+    }
     
     // Check if adding new files exceeds the limit
     if (uploadedImages.length + files.length > MAX_IMAGES) {
+      console.log("📸 Too many images:", uploadedImages.length, "existing +", files.length, "new would exceed limit of", MAX_IMAGES);
       toast({
         title: "Too many images",
         description: `You can upload a maximum of ${MAX_IMAGES} images.`,
@@ -124,49 +132,100 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       return;
     }
     
+    // Log existing images
+    console.log("📸 Current images in state:", uploadedImages.length);
+    
     // Show loading state
+    console.log("📸 Setting processing state to true");
     setIsProcessingImages(true);
     
     const newImages: string[] = [];
+    let completedFiles = 0;
     
-    // Process each file
-    Array.from(files).forEach((file, index) => {
-      const reader = new FileReader();
+    try {
+      // Process each file
+      console.log(`📸 Starting to process ${files.length} files`);
       
-      reader.onload = (e) => {
-        if (e.target?.result) {
-          // Convert file to data URL
-          const dataUrl = e.target.result.toString();
+      Array.from(files).forEach((file, index) => {
+        console.log(`📸 Processing file ${index + 1}/${files.length}:`, file.name, file.type, file.size);
+        
+        const reader = new FileReader();
+        
+        reader.onload = (event) => {
+          console.log(`📸 File ${index + 1} loaded successfully`);
+          completedFiles++;
           
-          // Add the data URL to our images array
-          newImages.push(dataUrl);
-          
-          // Check if all images have been processed
-          if (newImages.length === files.length) {
-            // Update state with all images (existing + new)
-            const allImages = [...uploadedImages, ...newImages];
-            setUploadedImages(allImages);
-            form.setValue('images', allImages);
+          try {
+            if (event.target?.result) {
+              // Convert file to data URL
+              const dataUrl = event.target.result.toString();
+              console.log(`📸 File ${index + 1} converted to data URL (${dataUrl.substring(0, 50)}...)`);
+              
+              // Add the data URL to our images array
+              newImages.push(dataUrl);
+              console.log(`📸 Added file ${index + 1} to newImages array, now contains ${newImages.length} images`);
+              
+              // Check if all images have been processed
+              console.log(`📸 Progress: ${completedFiles}/${files.length} files processed`);
+              
+              if (completedFiles === files.length) {
+                console.log(`📸 All ${files.length} files processed, updating state`);
+                
+                // Update state with all images (existing + new)
+                const allImages = [...uploadedImages, ...newImages];
+                console.log(`📸 Setting uploadedImages state with ${allImages.length} total images`);
+                setUploadedImages(allImages);
+                
+                console.log(`📸 Setting form value for 'images' with ${allImages.length} images`);
+                form.setValue('images', allImages);
+                
+                console.log(`📸 Setting processing state to false`);
+                setIsProcessingImages(false);
+              }
+            } else {
+              console.error(`📸 ERROR: File ${index + 1} result is null or undefined`);
+              setIsProcessingImages(false);
+            }
+          } catch (err) {
+            console.error(`📸 ERROR in onload callback for file ${index + 1}:`, err);
             setIsProcessingImages(false);
           }
-        }
-      };
-      
-      reader.onerror = () => {
-        toast({
-          title: "Image upload error",
-          description: `Failed to process image ${file.name}`,
-          variant: "destructive",
-        });
-        setIsProcessingImages(false);
-      };
-      
-      // Start reading the file
-      reader.readAsDataURL(file);
-    });
+        };
+        
+        reader.onerror = (error) => {
+          console.error(`📸 ERROR reading file ${index + 1}:`, error);
+          completedFiles++;
+          
+          toast({
+            title: "Image upload error",
+            description: `Failed to process image ${file.name}`,
+            variant: "destructive",
+          });
+          
+          // If this is the last file (successful or not), reset the processing state
+          if (completedFiles === files.length) {
+            console.log(`📸 All files processed (with errors), setting processing state to false`);
+            setIsProcessingImages(false);
+          }
+        };
+        
+        // Start reading the file
+        console.log(`📸 Starting to read file ${index + 1} as data URL`);
+        reader.readAsDataURL(file);
+      });
+    } catch (err) {
+      console.error("📸 ERROR in main handleFileChange function:", err);
+      toast({
+        title: "Image upload error",
+        description: "An unexpected error occurred during image processing.",
+        variant: "destructive",
+      });
+      setIsProcessingImages(false);
+    }
     
     // Reset the file input
     if (fileInputRef.current) {
+      console.log("📸 Resetting file input field");
       fileInputRef.current.value = '';
     }
   };
@@ -453,42 +512,36 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                 Upload up to {MAX_IMAGES} images of your property.
               </FormDescription>
               
-              {/* Hidden file input */}
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                accept="image/*"
-                multiple
-                className="hidden"
-              />
-              
-              {/* Upload button */}
+              {/* Simple visible file input for debugging */}
               <div className="flex flex-col gap-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full h-24 border-dashed"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadedImages.length >= MAX_IMAGES || isProcessingImages}
-                >
-                  <div className="flex flex-col items-center justify-center text-muted-foreground">
+                <div className="p-4 border border-dashed rounded-md">
+                  <div className="mb-4 flex flex-col items-center justify-center">
                     {isProcessingImages ? (
                       <>
                         <Loader2 className="h-8 w-8 mb-2 animate-spin" />
-                        <span>Processing images...</span>
+                        <span className="text-muted-foreground">Processing images...</span>
                       </>
                     ) : (
                       <>
-                        <Upload className="h-8 w-8 mb-2" />
-                        <span>Click to upload images</span>
+                        <Upload className="h-8 w-8 mb-2 text-muted-foreground" />
+                        <span className="text-muted-foreground">Select images</span>
                       </>
                     )}
-                    <span className="text-xs mt-1">
+                    <span className="text-xs mt-1 text-muted-foreground">
                       {uploadedImages.length}/{MAX_IMAGES} images
                     </span>
                   </div>
-                </Button>
+                  
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    multiple
+                    className="w-full cursor-pointer"
+                    disabled={uploadedImages.length >= MAX_IMAGES || isProcessingImages}
+                  />
+                </div>
                 
                 {/* Image preview */}
                 {uploadedImages.length > 0 && (
