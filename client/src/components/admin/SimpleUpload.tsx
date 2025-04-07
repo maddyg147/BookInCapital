@@ -7,13 +7,13 @@ interface SimpleUploadProps {
   maxImages: number;
 }
 
-// Use 4K Ultra HD resolution (3840 × 2160) for professional quality images
-const MAX_IMAGE_SIZE = 3840;
+// Use Full HD resolution (1920 × 1080) for better performance
+const MAX_IMAGE_SIZE = 1920;
 
 export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   
-  // Resize image to 4K resolution (3840x2160) max dimensions while maintaining aspect ratio
+  // Resize image to Full HD resolution (1920x1080) max dimensions while maintaining aspect ratio
   const resizeImage = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       // Create a FileReader to read the file
@@ -56,8 +56,8 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
           
           ctx.drawImage(img, 0, 0, width, height);
           
-          // Use PNG format for lossless quality with 4K images
-          const dataURL = canvas.toDataURL('image/png');
+          // Use JPEG format with high quality (0.9) for better performance
+          const dataURL = canvas.toDataURL('image/jpeg', 0.9);
           
           resolve(dataURL);
         };
@@ -95,7 +95,7 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
       // Process files one at a time
       for (const file of files) {
         if (file.type.startsWith('image/')) {
-          // Resize to 4K and save as lossless PNG
+          // Resize to Full HD and save as optimized JPEG
           const resizedImage = await resizeImage(file);
           imagesToAdd.push(resizedImage);
         }
@@ -115,7 +115,7 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
       {isUploading ? (
         <div className="flex items-center justify-center py-4">
           <Loader2 className="h-8 w-8 animate-spin" />
-          <span className="ml-2">Processing 4K images (may take longer for high-resolution files)...</span>
+          <span className="ml-2">Processing images to Full HD resolution...</span>
         </div>
       ) : (
         <div>
@@ -127,7 +127,7 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
             className="w-full py-2"
           />
           <p className="text-sm text-muted-foreground mt-2">
-            Select up to {maxImages} images (4K Ultra HD with lossless PNG format)
+            Select up to {maxImages} images (Full HD with optimized JPEG format)
           </p>
         </div>
       )}
