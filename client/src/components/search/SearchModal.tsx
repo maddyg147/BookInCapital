@@ -57,12 +57,14 @@ const LOCATIONS = [
 
 // Use for quick selection buttons
 const POPULAR_LOCATIONS = [
-  'New York, NY',
-  'Los Angeles, CA',
-  'San Francisco, CA',
-  'Miami, FL',
-  'Chicago, IL',
-  'Austin, TX'
+  'New York, NY, USA',
+  'Los Angeles, CA, USA',
+  'San Francisco, CA, USA',
+  'Miami, FL, USA',
+  'Chicago, IL, USA',
+  'Austin, TX, USA',
+  'Islamabad, Pakistan',
+  'London, UK'
 ];
 
 const SearchModal = () => {

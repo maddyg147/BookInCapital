@@ -7,15 +7,38 @@ interface SearchBarProps {
   mobile?: boolean;
 }
 
-// Limited list for quick dropdown in header
+// Extended list of locations with more details - matching SearchModal
 const QUICK_LOCATIONS = [
   'New York, NY, USA',
   'Los Angeles, CA, USA',
   'San Francisco, CA, USA',
+  'Miami, FL, USA',
+  'Chicago, IL, USA',
+  'Austin, TX, USA',
+  'Seattle, WA, USA',
+  'Boston, MA, USA',
+  'Denver, CO, USA',
+  'Portland, OR, USA',
+  'Washington, DC, USA',
+  'Atlanta, GA, USA',
+  'Dallas, TX, USA',
+  'Houston, TX, USA',
+  'Phoenix, AZ, USA',
+  'San Diego, CA, USA',
+  'Las Vegas, NV, USA',
+  'New Orleans, LA, USA',
+  'Nashville, TN, USA',
+  'Philadelphia, PA, USA',
   'Islamabad, Pakistan',
   'London, UK',
   'Paris, France',
-  'Tokyo, Japan'
+  'Tokyo, Japan',
+  'Sydney, Australia',
+  'Dubai, UAE',
+  'Toronto, Canada',
+  'Mexico City, Mexico',
+  'Berlin, Germany',
+  'Amsterdam, Netherlands'
 ];
 
 const SearchBar = ({ mobile = false }: SearchBarProps) => {
@@ -30,7 +53,15 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
   } = useSearch();
   
   const [showQuickLocations, setShowQuickLocations] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
   const quickLocationRef = useRef<HTMLDivElement>(null);
+  
+  // Filter locations based on search input
+  const filteredLocations = searchInput.trim() !== '' 
+    ? QUICK_LOCATIONS.filter(loc => 
+        loc.toLowerCase().includes(searchInput.toLowerCase())
+      )
+    : QUICK_LOCATIONS;
   
   // Handle clicks outside the quick locations dropdown
   useEffect(() => {
@@ -88,9 +119,28 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
             className="absolute z-10 left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg max-h-[70vh] overflow-y-auto"
           >
             <div className="p-4">
-              <h3 className="text-base font-medium mb-3">Popular Destinations</h3>
+              <div className="relative mb-4">
+                <MapPin className="h-5 w-5 absolute left-3 top-3 text-gray-500" />
+                <input
+                  type="text"
+                  placeholder="Where do you want to go?"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className="w-full pl-11 pr-4 py-3 text-base border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF385C] dark:bg-gray-700 dark:text-white"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && searchInput) {
+                      setLocation(searchInput);
+                      setShowQuickLocations(false);
+                      applySearch();
+                    }
+                  }}
+                  autoFocus
+                />
+              </div>
+              
+              <h3 className="text-sm text-gray-500 font-medium mb-2">Suggestions</h3>
               <div className="space-y-2">
-                {QUICK_LOCATIONS.map((loc, index) => (
+                {filteredLocations.map((loc, index) => (
                   <div 
                     key={index}
                     className="flex items-center px-2 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
@@ -140,8 +190,26 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
               className="absolute z-10 left-0 mt-2 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg max-h-60 overflow-y-auto"
             >
               <div className="p-2">
-                <h3 className="text-sm font-medium mb-2 px-2">Quick Destinations</h3>
-                {QUICK_LOCATIONS.map((loc, index) => (
+                <div className="relative mb-3">
+                  <MapPin className="h-4 w-4 absolute left-3 top-2.5 text-gray-500" />
+                  <input
+                    type="text"
+                    placeholder="Search location..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-[#FF385C] dark:bg-gray-700 dark:text-white"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchInput) {
+                        setLocation(searchInput);
+                        setShowQuickLocations(false);
+                        applySearch();
+                      }
+                    }}
+                  />
+                </div>
+                
+                <h3 className="text-xs text-gray-500 mb-2 px-2">Suggestions</h3>
+                {filteredLocations.map((loc, index) => (
                   <div 
                     key={index}
                     className="flex items-center px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
