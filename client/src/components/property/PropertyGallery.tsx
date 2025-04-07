@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogPortal, 
+  DialogOverlay,
+  DialogClose 
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 
@@ -111,78 +117,81 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
 
       {/* Full gallery modal */}
       <Dialog open={showFullGallery} onOpenChange={setShowFullGallery}>
-        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] p-0 bg-white dark:bg-gray-900 overflow-hidden">
-          <div className="relative h-full max-h-[90vh] flex flex-col">
-            <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
-              <h2 className="text-xl font-bold">{title} - Photos</h2>
-              <button 
-                onClick={() => setShowFullGallery(false)} 
-                className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-                aria-label="Close gallery"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            
-            <div className="flex-1 flex items-center justify-center bg-gray-100 dark:bg-gray-800 relative overflow-hidden">
-              <div className="max-h-[calc(90vh-120px)] max-w-[90vw] flex items-center justify-center p-4">
-                <img
-                  src={images[currentImageIndex]}
-                  alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
-                  className="max-h-full max-w-full object-contain"
-                  style={{ maxHeight: 'calc(90vh - 120px)' }}
-                />
+        <DialogPortal>
+          <DialogOverlay />
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div className="w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] bg-white dark:bg-gray-900 rounded-lg overflow-hidden flex flex-col">
+              <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
+                <h2 className="text-xl font-bold">{title} - Photos</h2>
+                <DialogClose asChild>
+                  <button 
+                    className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                    aria-label="Close gallery"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </DialogClose>
+              </div>
+              
+              <div className="flex-1 bg-gray-100 dark:bg-gray-800 relative overflow-hidden">
+                <div className="h-full w-full flex items-center justify-center p-4">
+                  <img
+                    src={images[currentImageIndex]}
+                    alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
+                    className="max-h-[calc(90vh-150px)] max-w-[85vw] object-contain"
+                  />
+                </div>
+                
+                {images.length > 1 && (
+                  <>
+                    <button
+                      onClick={prevImage}
+                      className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                      aria-label="Previous image"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    
+                    <button
+                      onClick={nextImage}
+                      className="absolute right-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                      aria-label="Next image"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  </>
+                )}
+                
+                <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                  {currentImageIndex + 1} / {images.length}
+                </div>
               </div>
               
               {images.length > 1 && (
-                <>
-                  <button
-                    onClick={prevImage}
-                    className="absolute left-6 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  
-                  <button
-                    onClick={nextImage}
-                    className="absolute right-6 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
-                    aria-label="Next image"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </>
-              )}
-              
-              <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
-                {currentImageIndex + 1} / {images.length}
-              </div>
-            </div>
-            
-            {images.length > 1 && (
-              <div className="p-4 border-t border-gray-200 dark:border-gray-800 overflow-x-auto">
-                <div className="flex gap-2">
-                  {images.map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentImageIndex(index)}
-                      className={cn(
-                        "h-16 w-24 flex-shrink-0 rounded-md overflow-hidden border-2",
-                        currentImageIndex === index ? "border-[#FF385C]" : "border-transparent"
-                      )}
-                    >
-                      <img
-                        src={image}
-                        alt={`${title} thumbnail ${index + 1}`}
-                        className="img-proportionate"
-                      />
-                    </button>
-                  ))}
+                <div className="p-4 border-t border-gray-200 dark:border-gray-800 overflow-x-auto">
+                  <div className="flex gap-2">
+                    {images.map((image, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={cn(
+                          "h-16 w-24 flex-shrink-0 rounded-md overflow-hidden border-2",
+                          currentImageIndex === index ? "border-[#FF385C]" : "border-transparent"
+                        )}
+                      >
+                        <img
+                          src={image}
+                          alt={`${title} thumbnail ${index + 1}`}
+                          className="img-proportionate"
+                        />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </DialogContent>
+        </DialogPortal>
       </Dialog>
     </div>
   );
