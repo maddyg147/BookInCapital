@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { format, addDays, differenceInDays } from 'date-fns';
 import { useForm } from 'react-hook-form';
@@ -41,6 +41,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
   const [showGuestInfoModal, setShowGuestInfoModal] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingDetails, setBookingDetails] = useState<any>(null);
+  const [dateSelectionMode, setDateSelectionMode] = useState<'checkIn' | 'checkOut'>('checkIn');
   const { isAuthenticated, setShowAuthModal } = useAuth();
   const { toast } = useToast();
 
@@ -182,7 +183,11 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="w-full flex justify-between p-0 h-auto font-normal"
+                    className={cn(
+                      "w-full flex justify-between p-0 h-auto font-normal",
+                      dateSelectionMode === 'checkIn' && "ring-2 ring-primary"
+                    )}
+                    onClick={() => setDateSelectionMode('checkIn')}
                   >
                     <div>
                       <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 text-left">CHECK-IN</label>
@@ -197,8 +202,20 @@ const BookingForm = ({ property }: BookingFormProps) => {
                   <Calendar
                     mode="single"
                     selected={checkIn}
-                    onSelect={setCheckIn}
-                    disabled={(date) => date < new Date() || (checkOut ? date >= checkOut : false)}
+                    onSelect={(date) => {
+                      if (date) {
+                        setCheckIn(date);
+                        
+                        // If check-out date exists and is before or equal to new check-in date, reset it
+                        if (checkOut && date >= checkOut) {
+                          setCheckOut(undefined);
+                        }
+                        
+                        // Automatically switch to check-out selection after selecting check-in
+                        setDateSelectionMode('checkOut');
+                      }
+                    }}
+                    disabled={(date) => date < new Date()}
                     initialFocus
                   />
                 </PopoverContent>
@@ -209,7 +226,22 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="w-full flex justify-between p-0 h-auto font-normal"
+                    className={cn(
+                      "w-full flex justify-between p-0 h-auto font-normal",
+                      dateSelectionMode === 'checkOut' && "ring-2 ring-primary"
+                    )}
+                    onClick={() => {
+                      if (checkIn) {
+                        setDateSelectionMode('checkOut');
+                      } else {
+                        // If no check-in date is selected, first prompt for check-in
+                        toast({
+                          title: "Select check-in date first",
+                          description: "Please select a check-in date before selecting check-out",
+                        });
+                        setDateSelectionMode('checkIn');
+                      }
+                    }}
                   >
                     <div>
                       <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 text-left">CHECKOUT</label>
