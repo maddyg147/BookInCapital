@@ -111,8 +111,8 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
 
       {/* Full gallery modal */}
       <Dialog open={showFullGallery} onOpenChange={setShowFullGallery}>
-        <DialogContent className="sm:max-w-[90vw] h-[90vh] p-0 bg-white dark:bg-gray-900">
-          <div className="relative h-full flex flex-col">
+        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] p-0 bg-white dark:bg-gray-900 overflow-hidden">
+          <div className="relative h-full max-h-[90vh] flex flex-col">
             <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
               <h2 className="text-xl font-bold">{title} - Photos</h2>
               <button 
@@ -124,12 +124,13 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
               </button>
             </div>
             
-            <div className="flex-1 flex items-center justify-center bg-gray-100 dark:bg-gray-800 relative p-4 overflow-hidden">
-              <div className="w-full h-full flex items-center justify-center overflow-hidden">
+            <div className="flex-1 flex items-center justify-center bg-gray-100 dark:bg-gray-800 relative overflow-hidden">
+              <div className="max-h-[calc(90vh-120px)] max-w-[90vw] flex items-center justify-center p-4">
                 <img
                   src={images[currentImageIndex]}
                   alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
                   className="max-h-full max-w-full object-contain"
+                  style={{ maxHeight: 'calc(90vh - 120px)' }}
                 />
               </div>
               
