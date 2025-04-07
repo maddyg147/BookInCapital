@@ -27,6 +27,15 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
     { name: 'Settings', href: '/admin/settings', icon: Settings },
   ];
 
+  // Check for direct admin access in URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const directAdminAccess = urlParams.get('directAdmin') === 'true';
+
+  // Add directAdmin parameter to links if it exists in current URL
+  const getHref = (path: string) => {
+    return directAdminAccess ? `${path}?directAdmin=true` : path;
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       <div className="flex h-screen overflow-hidden">
@@ -49,13 +58,13 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
               <div className="flex-1 flex flex-col overflow-y-auto">
                 <nav className="flex-1 px-2 py-4 space-y-1">
                   {navigation.map((item) => {
-                    const isActive = location === item.href;
+                    const isActive = location.startsWith(item.href);
                     return (
-                      <Link key={item.name} href={item.href}>
+                      <Link key={item.name} href={getHref(item.href)}>
                         <a
                           className={cn(
                             isActive
-                              ? 'bg-gray-100 dark:bg-gray-700 text-primary dark:text-primary'
+                              ? 'bg-gray-100 dark:bg-gray-700 text-primary dark:text-white'
                               : 'text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700',
                             'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
                           )}
@@ -63,7 +72,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                           <item.icon
                             className={cn(
                               isActive
-                                ? 'text-primary dark:text-primary'
+                                ? 'text-primary dark:text-white'
                                 : 'text-gray-400 dark:text-gray-300 group-hover:text-gray-500 dark:group-hover:text-gray-200',
                               'mr-3 h-5 w-5'
                             )}
