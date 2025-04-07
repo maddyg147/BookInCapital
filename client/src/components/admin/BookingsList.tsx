@@ -19,14 +19,29 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Link } from 'wouter';
 import { Check, X, MoreHorizontal, AlertTriangle } from 'lucide-react';
 
+interface ContactInfo {
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  specialRequests?: string;
+}
+
 interface ExtendedBooking extends Booking {
   property?: Property;
   user?: User;
+  contactInfo?: ContactInfo | any;
 }
 
 interface BookingsListProps {
@@ -178,7 +193,55 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
                     </a>
                   </Link>
                 </TableCell>
-                <TableCell>{booking.user?.name || booking.user?.username || `User #${booking.userId}`}</TableCell>
+                <TableCell>
+                  {booking.contactInfo ? (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="cursor-help">
+                            <div className="font-medium">
+                              {typeof booking.contactInfo === 'object' && 'name' in booking.contactInfo 
+                                ? booking.contactInfo.name as string 
+                                : 'Guest'}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {typeof booking.contactInfo === 'object' && 'email' in booking.contactInfo 
+                                ? booking.contactInfo.email as string 
+                                : ''}
+                            </div>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <div className="space-y-1 p-1">
+                            <div className="font-bold">Contact Information</div>
+                            {typeof booking.contactInfo === 'object' && 'name' in booking.contactInfo && (
+                              <div>Name: {booking.contactInfo.name as string}</div>
+                            )}
+                            {typeof booking.contactInfo === 'object' && 'email' in booking.contactInfo && (
+                              <div>Email: {booking.contactInfo.email as string}</div>
+                            )}
+                            {typeof booking.contactInfo === 'object' && 'phone' in booking.contactInfo && (
+                              <div>Phone: {booking.contactInfo.phone as string}</div>
+                            )}
+                            {typeof booking.contactInfo === 'object' && 'country' in booking.contactInfo && (
+                              <div>Country: {booking.contactInfo.country as string}</div>
+                            )}
+                            {typeof booking.contactInfo === 'object' && 'specialRequests' in booking.contactInfo && (
+                              <div>
+                                <div>Special Requests:</div>
+                                <div className="text-xs italic">
+                                  {(booking.contactInfo.specialRequests as string) || 'None'}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ) : (
+                    booking.user?.name || booking.user?.username || `User #${booking.userId}`
+                  )}
+                </TableCell>
                 <TableCell>{format(new Date(booking.checkIn), 'MMM dd, yyyy')}</TableCell>
                 <TableCell>{format(new Date(booking.checkOut), 'MMM dd, yyyy')}</TableCell>
                 <TableCell>{booking.guests}</TableCell>

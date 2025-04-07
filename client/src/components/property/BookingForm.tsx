@@ -94,6 +94,13 @@ const BookingForm = ({ property }: BookingFormProps) => {
           checkOut: format(checkOut, 'yyyy-MM-dd'),
           guests,
           totalPrice: totalBeforeTaxes,
+          contactInfo: {
+            name: guestInfo.name,
+            email: guestInfo.email,
+            phone: guestInfo.phone,
+            country: guestInfo.country,
+            specialRequests: guestInfo.specialRequests || ""
+          }
         })
       });
       

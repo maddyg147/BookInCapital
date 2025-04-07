@@ -66,6 +66,7 @@ export const bookings = pgTable("bookings", {
   guests: integer("guests").notNull(),
   totalPrice: integer("total_price").notNull(),
   status: text("status").notNull().default("pending"), // pending, confirmed, cancelled
+  contactInfo: jsonb("contact_info"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -76,6 +77,7 @@ export const insertBookingSchema = createInsertSchema(bookings).pick({
   checkOut: true,
   guests: true,
   totalPrice: true,
+  contactInfo: true,
 });
 
 // Categories table for property categories/types

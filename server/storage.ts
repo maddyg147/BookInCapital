@@ -376,6 +376,110 @@ export class MemStorage implements IStorage {
     for (const reviewData of sampleReviews) {
       this.createReview(reviewData);
     }
+    
+    // Create sample bookings for dates
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth() + 1;
+    const day = today.getDate();
+    
+    // Format dates as strings in YYYY-MM-DD format
+    const formatDate = (y: number, m: number, d: number) => {
+      return `${y}-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`;
+    };
+    
+    // Calculate future dates
+    const nextWeekDate = formatDate(year, month, day + 7);
+    const twoWeeksDate = formatDate(year, month, day + 14);
+    const threeWeeksDate = formatDate(year, month, day + 21);
+    const oneMonthDate = formatDate(year, month, day + 30);
+    const oneMonthFiveDaysDate = formatDate(year, month, day + 35);
+    
+    const sampleBookings = [
+      {
+        userId: 2, // Sarah
+        propertyId: 1,
+        checkIn: oneMonthDate,
+        checkOut: oneMonthFiveDaysDate,
+        guests: 4,
+        totalPrice: 1750, // 5 nights at $350
+        status: "confirmed",
+        contactInfo: {
+          name: "Sarah Johnson",
+          email: "sarah@example.com",
+          phone: "+1234567890",
+          country: "United States"
+        }
+      },
+      {
+        userId: 3, // Michael
+        propertyId: 2,
+        checkIn: twoWeeksDate,
+        checkOut: threeWeeksDate,
+        guests: 2,
+        totalPrice: 1925, // 7 nights at $275
+        status: "pending",
+        contactInfo: {
+          name: "Michael Thompson",
+          email: "michael@example.com",
+          phone: "+1987654321",
+          country: "Canada"
+        }
+      },
+      {
+        userId: 4, // Emily
+        propertyId: 3,
+        checkIn: nextWeekDate,
+        checkOut: twoWeeksDate,
+        guests: 6,
+        totalPrice: 1575, // 7 nights at $225
+        status: "confirmed",
+        contactInfo: {
+          name: "Emily Wilson",
+          email: "emily@example.com",
+          phone: "+1122334455",
+          country: "United Kingdom"
+        }
+      },
+      {
+        userId: 2, // Sarah
+        propertyId: 5,
+        checkIn: nextWeekDate,
+        checkOut: twoWeeksDate,
+        guests: 4,
+        totalPrice: 3640, // 7 nights at $520
+        status: "cancelled",
+        contactInfo: {
+          name: "Sarah Johnson",
+          email: "sarah@example.com",
+          phone: "+1234567890",
+          country: "United States"
+        }
+      }
+    ];
+    
+    // Add sample bookings
+    sampleBookings.forEach(bookingData => {
+      const id = this.currentBookingId++;
+      const createdAt = new Date();
+      
+      // Booking data is already prepared with string dates
+      const booking: Booking = {
+        userId: bookingData.userId,
+        propertyId: bookingData.propertyId,
+        checkIn: String(bookingData.checkIn),
+        checkOut: String(bookingData.checkOut),
+        guests: bookingData.guests,
+        totalPrice: bookingData.totalPrice,
+        status: bookingData.status,
+        contactInfo: bookingData.contactInfo,
+        id,
+        createdAt
+      };
+      
+      this.bookings.set(booking.id, booking);
+      console.log(`Sample booking created: Property #${booking.propertyId}, ${booking.status}`);
+    });
   }
 
   // User operations
@@ -474,12 +578,37 @@ export class MemStorage implements IStorage {
   async createBooking(insertBooking: InsertBooking): Promise<Booking> {
     const id = this.currentBookingId++;
     const createdAt = new Date();
-    const booking: Booking = { 
-      ...insertBooking, 
-      id, 
-      createdAt,
-      status: "pending" 
+    
+    // Ensure checkIn and checkOut are strings
+    const checkIn = typeof insertBooking.checkIn === 'string' 
+      ? insertBooking.checkIn 
+      : String(insertBooking.checkIn);
+      
+    const checkOut = typeof insertBooking.checkOut === 'string' 
+      ? insertBooking.checkOut
+      : String(insertBooking.checkOut);
+    
+    // Make sure contactInfo is defined (required by the schema)
+    const contactInfo = insertBooking.contactInfo || {
+      name: "Guest",
+      email: "guest@example.com",
+      phone: "123-456-7890",
+      country: "Unknown"
     };
+    
+    const booking: Booking = {
+      userId: insertBooking.userId,
+      propertyId: insertBooking.propertyId,
+      guests: insertBooking.guests,
+      totalPrice: insertBooking.totalPrice,
+      contactInfo,
+      id,
+      createdAt,
+      status: "pending",
+      checkIn,
+      checkOut
+    };
+    
     this.bookings.set(id, booking);
     return booking;
   }
