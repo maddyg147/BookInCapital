@@ -1,4 +1,4 @@
-import { useState, useRef, ChangeEvent } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -27,8 +27,9 @@ import {
   SelectValue 
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { Loader2, X, Image as ImageIcon } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { SimpleUpload } from './SimpleUpload';
 
 // Max number of images allowed
 const MAX_IMAGES = 5;
@@ -512,72 +513,50 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                 Upload up to {MAX_IMAGES} images of your property.
               </FormDescription>
               
-              {/* Simple visible file input for debugging */}
-              <div className="flex flex-col gap-4">
-                <div className="p-4 border border-dashed rounded-md">
-                  <div className="mb-4 flex flex-col items-center justify-center">
-                    {isProcessingImages ? (
-                      <>
-                        <Loader2 className="h-8 w-8 mb-2 animate-spin" />
-                        <span className="text-muted-foreground">Processing images...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="h-8 w-8 mb-2 text-muted-foreground" />
-                        <span className="text-muted-foreground">Select images</span>
-                      </>
-                    )}
-                    <span className="text-xs mt-1 text-muted-foreground">
-                      {uploadedImages.length}/{MAX_IMAGES} images
-                    </span>
-                  </div>
-                  
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    accept="image/*"
-                    multiple
-                    className="w-full cursor-pointer"
-                    disabled={uploadedImages.length >= MAX_IMAGES || isProcessingImages}
-                  />
-                </div>
-                
-                {/* Image preview */}
-                {uploadedImages.length > 0 && (
-                  <ScrollArea className="h-44 w-full rounded-md border">
-                    <div className="flex gap-2 p-4">
-                      {uploadedImages.map((img, index) => (
-                        <div key={index} className="relative group">
-                          <div className="w-32 h-32 rounded-md overflow-hidden">
-                            <img 
-                              src={img} 
-                              alt={`Property image ${index + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="icon"
-                            className="absolute -top-2 -right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => removeImage(index)}
-                          >
-                            <X className="h-3 w-3" />
-                          </Button>
+              <SimpleUpload 
+                onImagesUploaded={(newImages) => {
+                  // Make sure we don't exceed the maximum
+                  const totalImages = [...uploadedImages, ...newImages].slice(0, MAX_IMAGES);
+                  setUploadedImages(totalImages);
+                  form.setValue('images', totalImages);
+                }} 
+                maxImages={MAX_IMAGES - uploadedImages.length}
+              />
+              
+              {/* Image preview */}
+              {uploadedImages.length > 0 && (
+                <ScrollArea className="h-44 w-full rounded-md border mt-4">
+                  <div className="flex gap-2 p-4">
+                    {uploadedImages.map((img, index) => (
+                      <div key={index} className="relative group">
+                        <div className="w-32 h-32 rounded-md overflow-hidden">
+                          <img 
+                            src={img} 
+                            alt={`Property image ${index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                )}
-                
-                {uploadedImages.length === 0 && (
-                  <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground">
-                    <ImageIcon className="h-5 w-5 mr-2" />
-                    <span>No images uploaded</span>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute -top-2 -right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => removeImage(index)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
                   </div>
-                )}
-              </div>
+                </ScrollArea>
+              )}
+              
+              {uploadedImages.length === 0 && (
+                <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground mt-4">
+                  <ImageIcon className="h-5 w-5 mr-2" />
+                  <span>No images uploaded yet</span>
+                </div>
+              )}
               
               <FormMessage />
             </FormItem>

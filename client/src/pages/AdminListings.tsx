@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import AdminLayout from '@/components/admin/AdminLayout';
-import ListingForm from '@/components/admin/ListingForm';
+import NewListingForm from '@/components/admin/NewListingForm';
 import { apiRequest } from '@/lib/queryClient';
 import { Property } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
@@ -191,7 +191,7 @@ const AdminListings = () => {
               {isCreateMode ? 'Add New Property' : 'Edit Property'}
             </DialogTitle>
           </DialogHeader>
-          <ListingForm 
+          <NewListingForm 
             property={selectedProperty || undefined}
             onSuccess={handleFormSuccess}
             directAdmin={directAccess}
