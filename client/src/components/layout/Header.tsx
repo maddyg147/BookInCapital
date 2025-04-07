@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, Menu, User } from "lucide-react";
+import { Sun, Moon, Menu, User, ShieldCheck } from "lucide-react";
 import SearchBar from '@/components/search/SearchBar';
 
 const Header = () => {
@@ -63,6 +63,17 @@ const Header = () => {
 
           {/* Right navigation */}
           <div className="flex items-center space-x-2 md:space-x-4">
+            {/* Admin quick access link */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/admin?directAdmin=true")}
+              className="rounded-full font-semibold text-sm border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800 flex items-center gap-1.5"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#FF385C]" />
+              <span className="text-[#FF385C]">Admin</span> Access
+            </Button>
+            
             {/* Dark mode toggle */}
             <Button
               variant="ghost"
@@ -97,14 +108,17 @@ const Header = () => {
                     {isAdmin && (
                       <>
                         <DropdownMenuSeparator />
-                        <DropdownMenuLabel>Admin</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => navigate("/admin")}>
+                        <DropdownMenuLabel className="flex items-center gap-2">
+                          <ShieldCheck className="h-4 w-4 text-[#FF385C]" />
+                          Admin
+                        </DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => navigate("/admin?directAdmin=true")}>
                           Dashboard
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => navigate("/admin/listings")}>
+                        <DropdownMenuItem onClick={() => navigate("/admin/listings?directAdmin=true")}>
                           Manage Listings
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => navigate("/admin/bookings")}>
+                        <DropdownMenuItem onClick={() => navigate("/admin/bookings?directAdmin=true")}>
                           Manage Bookings
                         </DropdownMenuItem>
                       </>
