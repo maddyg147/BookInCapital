@@ -31,14 +31,18 @@ import { Loader2, X, Image as ImageIcon } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SimpleUpload } from './SimpleUpload';
 
-// Max number of images allowed
-const MAX_IMAGES = 5;
+// Images constraints
+const MIN_IMAGES = 5;
+const MAX_IMAGES = 20;
 
 // Extend the property schema for the form
 const formSchema = insertPropertySchema
   .extend({
-    // Keep images as string array for compatibility, but allow empty array
-    images: z.array(z.string()).default([])
+    // Require minimum of 5 images and maximum of 20
+    images: z.array(z.string())
+      .min(MIN_IMAGES, `At least ${MIN_IMAGES} images are required`)
+      .max(MAX_IMAGES, `Maximum of ${MAX_IMAGES} images allowed`)
+      .default([])
   });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -375,7 +379,7 @@ const NewListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) 
             <FormItem>
               <FormLabel>Property Images</FormLabel>
               <FormDescription>
-                Upload up to {MAX_IMAGES} images of your property.
+                Each property requires at least {MIN_IMAGES} images (maximum {MAX_IMAGES}).
               </FormDescription>
               
               <SimpleUpload 
