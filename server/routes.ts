@@ -18,6 +18,7 @@ import {
   categories,
   reviews
 } from "@shared/schema";
+import { sendBookingConfirmation } from "./services/emailService";
 
 const MemoryStoreInstance = MemoryStore(session);
 
@@ -367,6 +368,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // For direct admin, use the userId from the request body
         const bookingData = insertBookingSchema.parse(req.body);
         const booking = await storage.createBooking(bookingData);
+        
+        // Get property info for email
+        const property = await storage.getProperty(booking.propertyId);
+        if (property && booking.contactInfo) {
+          // Send confirmation email asynchronously (don't await)
+          sendBookingConfirmation(booking, property, booking.contactInfo)
+            .then(emailResult => {
+              console.log("Booking confirmation email sent:", emailResult);
+              if (emailResult.previewUrl) {
+                console.log("Email preview URL:", emailResult.previewUrl);
+              }
+            })
+            .catch(err => {
+              console.error("Failed to send booking confirmation email:", err);
+            });
+        }
+        
         return res.status(201).json(booking);
       }
 
@@ -381,6 +399,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       const booking = await storage.createBooking(bookingData);
+      
+      // Get property info for email
+      const property = await storage.getProperty(booking.propertyId);
+      if (property && booking.contactInfo) {
+        // Send confirmation email asynchronously (don't await)
+        sendBookingConfirmation(booking, property, booking.contactInfo)
+          .then(emailResult => {
+            console.log("Booking confirmation email sent:", emailResult);
+            if (emailResult.previewUrl) {
+              console.log("Email preview URL:", emailResult.previewUrl);
+            }
+          })
+          .catch(err => {
+            console.error("Failed to send booking confirmation email:", err);
+          });
+      }
+      
       res.status(201).json(booking);
     } catch (error) {
       if (error instanceof z.ZodError) {
