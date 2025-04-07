@@ -185,9 +185,9 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
           ) : bookings && bookings.length > 0 ? (
             bookings.map((booking) => (
               <TableRow key={booking.id}>
-                <TableCell className="font-medium">#{booking.id}</TableCell>
+                <TableCell className="font-medium dark:text-white">#{booking.id}</TableCell>
                 <TableCell>
-                  <Link href={`/property/${booking.propertyId}`} className="text-primary hover:underline">
+                  <Link href={`/property/${booking.propertyId}`} className="text-primary dark:text-primary-foreground hover:underline">
                     {booking.property?.title || `Property #${booking.propertyId}`}
                   </Link>
                 </TableCell>
@@ -197,7 +197,7 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <div className="cursor-help">
-                            <div className="font-medium">
+                            <div className="font-medium dark:text-white">
                               {typeof booking.contactInfo === 'object' && 'name' in booking.contactInfo 
                                 ? booking.contactInfo.name as string 
                                 : 'Guest'}
@@ -237,21 +237,23 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
                       </Tooltip>
                     </TooltipProvider>
                   ) : (
-                    booking.user?.name || booking.user?.username || `User #${booking.userId}`
+                    <span className="dark:text-white">
+                      {booking.user?.name || booking.user?.username || `User #${booking.userId}`}
+                    </span>
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell className="dark:text-white">
                   {booking.checkIn ? 
                     new Date(booking.checkIn).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 
                     'N/A'}
                 </TableCell>
-                <TableCell>
+                <TableCell className="dark:text-white">
                   {booking.checkOut ? 
                     new Date(booking.checkOut).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 
                     'N/A'}
                 </TableCell>
-                <TableCell>{booking.guests}</TableCell>
-                <TableCell>${booking.totalPrice}</TableCell>
+                <TableCell className="dark:text-white">{booking.guests}</TableCell>
+                <TableCell className="dark:text-white">${booking.totalPrice}</TableCell>
                 <TableCell>{getStatusBadge(booking.status)}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
