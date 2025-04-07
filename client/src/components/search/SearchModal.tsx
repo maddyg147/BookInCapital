@@ -12,48 +12,71 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Calendar } from '@/components/ui/calendar';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
 import { 
   Minus, 
   Plus, 
   Search, 
   MapPin, 
   Calendar as CalendarIcon, 
-  Users
+  Users,
+  Globe
 } from 'lucide-react';
 
-// Extended list of locations with more details
-const LOCATIONS = [
-  'New York, NY, USA',
-  'Los Angeles, CA, USA',
-  'San Francisco, CA, USA',
-  'Miami, FL, USA',
-  'Chicago, IL, USA',
-  'Austin, TX, USA',
-  'Seattle, WA, USA',
-  'Boston, MA, USA',
-  'Denver, CO, USA',
-  'Portland, OR, USA',
-  'Washington, DC, USA',
-  'Atlanta, GA, USA',
-  'Dallas, TX, USA',
-  'Houston, TX, USA',
-  'Phoenix, AZ, USA',
-  'San Diego, CA, USA',
-  'Las Vegas, NV, USA',
-  'New Orleans, LA, USA',
-  'Nashville, TN, USA',
-  'Philadelphia, PA, USA',
-  'Islamabad, Pakistan',
-  'London, UK',
-  'Paris, France',
-  'Tokyo, Japan',
-  'Sydney, Australia',
-  'Dubai, UAE',
-  'Toronto, Canada',
-  'Mexico City, Mexico',
-  'Berlin, Germany',
-  'Amsterdam, Netherlands'
+// Fix for marker icons in Leaflet with React
+const DefaultIcon = L.icon({
+  iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41]
+});
+
+// Interface for location with coordinates
+interface LocationWithCoords {
+  name: string;
+  coords: [number, number]; // [latitude, longitude]
+}
+
+// Extended list of locations with coordinates
+const LOCATION_DATA: LocationWithCoords[] = [
+  { name: 'New York, NY, USA', coords: [40.7128, -74.0060] },
+  { name: 'Los Angeles, CA, USA', coords: [34.0522, -118.2437] },
+  { name: 'San Francisco, CA, USA', coords: [37.7749, -122.4194] },
+  { name: 'Miami, FL, USA', coords: [25.7617, -80.1918] },
+  { name: 'Chicago, IL, USA', coords: [41.8781, -87.6298] },
+  { name: 'Austin, TX, USA', coords: [30.2672, -97.7431] },
+  { name: 'Seattle, WA, USA', coords: [47.6062, -122.3321] },
+  { name: 'Boston, MA, USA', coords: [42.3601, -71.0589] },
+  { name: 'Denver, CO, USA', coords: [39.7392, -104.9903] },
+  { name: 'Portland, OR, USA', coords: [45.5051, -122.6750] },
+  { name: 'Washington, DC, USA', coords: [38.9072, -77.0369] },
+  { name: 'Atlanta, GA, USA', coords: [33.7490, -84.3880] },
+  { name: 'Dallas, TX, USA', coords: [32.7767, -96.7970] },
+  { name: 'Houston, TX, USA', coords: [29.7604, -95.3698] },
+  { name: 'Phoenix, AZ, USA', coords: [33.4484, -112.0740] },
+  { name: 'San Diego, CA, USA', coords: [32.7157, -117.1611] },
+  { name: 'Las Vegas, NV, USA', coords: [36.1699, -115.1398] },
+  { name: 'New Orleans, LA, USA', coords: [29.9511, -90.0715] },
+  { name: 'Nashville, TN, USA', coords: [36.1627, -86.7816] },
+  { name: 'Philadelphia, PA, USA', coords: [39.9526, -75.1652] },
+  { name: 'Islamabad, Pakistan', coords: [33.6844, 73.0479] },
+  { name: 'London, UK', coords: [51.5074, -0.1278] },
+  { name: 'Paris, France', coords: [48.8566, 2.3522] },
+  { name: 'Tokyo, Japan', coords: [35.6762, 139.6503] },
+  { name: 'Sydney, Australia', coords: [-33.8688, 151.2093] },
+  { name: 'Dubai, UAE', coords: [25.2048, 55.2708] },
+  { name: 'Toronto, Canada', coords: [43.6532, -79.3832] },
+  { name: 'Mexico City, Mexico', coords: [19.4326, -99.1332] },
+  { name: 'Berlin, Germany', coords: [52.5200, 13.4050] },
+  { name: 'Amsterdam, Netherlands', coords: [52.3676, 4.9041] }
 ];
+
+// Extract just the location names for filtering
+const LOCATIONS = LOCATION_DATA.map(loc => loc.name);
 
 // Use for quick selection buttons
 const POPULAR_LOCATIONS = [
@@ -92,6 +115,11 @@ const SearchModal = () => {
   const [searchInput, setSearchInput] = useState('');
   const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
   const suggestionRef = useRef<HTMLDivElement>(null);
+  
+  // For controlling map view
+  const [mapCenter, setMapCenter] = useState<[number, number]>([20, 0]); // Default center of the world
+  const [mapZoom, setMapZoom] = useState(2); // Default zoom level to show the whole world
+  const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
   
   // Filter locations based on search input
   const filteredLocations = searchInput.trim() !== '' 
@@ -162,6 +190,30 @@ const SearchModal = () => {
     if (checkIn && !checkOut) return `From ${formatDate(checkIn)}`;
     return `${formatDate(checkIn)} - ${formatDate(checkOut)}`;
   };
+  
+  // Function to handle location selection from map
+  const handleLocationSelect = (locationName: string) => {
+    setLocation(locationName);
+    setSearchInput(locationName);
+    setSelectedMarker(locationName);
+    
+    // Find the location in our data
+    const locationData = LOCATION_DATA.find(loc => loc.name === locationName);
+    if (locationData) {
+      // Update map center and zoom to focus on selected location
+      setMapCenter(locationData.coords);
+      setMapZoom(10); // Zoom in to show the location clearly
+    }
+  };
+  
+  // Custom component to update the map when center changes
+  const MapUpdater = ({ center, zoom }: { center: [number, number], zoom: number }) => {
+    const map = useMap();
+    useEffect(() => {
+      map.setView(center, zoom);
+    }, [map, center, zoom]);
+    return null;
+  };
 
   return (
     <Dialog open={isSearchModalOpen} onOpenChange={closeSearchModal}>
@@ -229,8 +281,7 @@ const SearchModal = () => {
                         key={index}
                         className="flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
                         onClick={() => {
-                          setLocation(loc);
-                          setSearchInput(loc);
+                          handleLocationSelect(loc);
                           setShowLocationSuggestions(false);
                         }}
                       >
@@ -242,7 +293,55 @@ const SearchModal = () => {
                 )}
               </div>
               
-              <div>
+              {/* World Map */}
+              <div className="mt-4">
+                <h3 className="flex items-center font-medium mb-2">
+                  <Globe className="h-4 w-4 mr-2 text-gray-500" />
+                  Explore destinations worldwide
+                </h3>
+                <div className="h-[300px] overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 relative">
+                  <MapContainer 
+                    center={mapCenter} 
+                    zoom={mapZoom} 
+                    style={{ height: '100%', width: '100%' }}
+                    attributionControl={false}
+                  >
+                    <TileLayer
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <MapUpdater center={mapCenter} zoom={mapZoom} />
+                    
+                    {LOCATION_DATA.map((loc) => (
+                      <Marker
+                        key={loc.name}
+                        position={loc.coords}
+                        icon={DefaultIcon}
+                        eventHandlers={{
+                          click: () => {
+                            handleLocationSelect(loc.name);
+                          }
+                        }}
+                      >
+                        <Popup>
+                          <div className="text-center">
+                            <div className="font-medium">{loc.name}</div>
+                            <button 
+                              className="mt-1 text-xs text-blue-500 hover:underline"
+                              onClick={() => {
+                                handleLocationSelect(loc.name);
+                              }}
+                            >
+                              Select this location
+                            </button>
+                          </div>
+                        </Popup>
+                      </Marker>
+                    ))}
+                  </MapContainer>
+                </div>
+              </div>
+              
+              <div className="mt-4">
                 <h3 className="font-medium mb-2">Popular destinations</h3>
                 <div className="grid grid-cols-2 gap-2">
                   {POPULAR_LOCATIONS.map((loc) => (
@@ -251,8 +350,7 @@ const SearchModal = () => {
                       variant="outline"
                       className="justify-start"
                       onClick={() => {
-                        setLocation(loc);
-                        setSearchInput(loc);
+                        handleLocationSelect(loc);
                       }}
                     >
                       <MapPin className="h-4 w-4 mr-2" />
