@@ -38,10 +38,10 @@ interface ContactInfo {
   specialRequests?: string;
 }
 
-interface ExtendedBooking extends Booking {
+interface ExtendedBooking extends Omit<Booking, 'contactInfo'> {
   property?: Property;
   user?: User;
-  contactInfo?: ContactInfo | any;
+  contactInfo: ContactInfo | Record<string, any> | null;
 }
 
 interface BookingsListProps {
@@ -187,10 +187,8 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
               <TableRow key={booking.id}>
                 <TableCell className="font-medium">#{booking.id}</TableCell>
                 <TableCell>
-                  <Link href={`/property/${booking.propertyId}`}>
-                    <a className="text-primary hover:underline">
-                      {booking.property?.title || `Property #${booking.propertyId}`}
-                    </a>
+                  <Link href={`/property/${booking.propertyId}`} className="text-primary hover:underline">
+                    {booking.property?.title || `Property #${booking.propertyId}`}
                   </Link>
                 </TableCell>
                 <TableCell>
@@ -242,8 +240,16 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
                     booking.user?.name || booking.user?.username || `User #${booking.userId}`
                   )}
                 </TableCell>
-                <TableCell>{format(new Date(booking.checkIn), 'MMM dd, yyyy')}</TableCell>
-                <TableCell>{format(new Date(booking.checkOut), 'MMM dd, yyyy')}</TableCell>
+                <TableCell>
+                  {booking.checkIn ? 
+                    new Date(booking.checkIn).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 
+                    'N/A'}
+                </TableCell>
+                <TableCell>
+                  {booking.checkOut ? 
+                    new Date(booking.checkOut).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 
+                    'N/A'}
+                </TableCell>
                 <TableCell>{booking.guests}</TableCell>
                 <TableCell>${booking.totalPrice}</TableCell>
                 <TableCell>{getStatusBadge(booking.status)}</TableCell>
