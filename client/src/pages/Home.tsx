@@ -1,31 +1,82 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Property } from '@shared/schema';
 import CategoryFilter from '@/components/home/CategoryFilter';
 import PropertyCard, { PropertyCardSkeleton } from '@/components/home/PropertyCard';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
+import { useSearch } from '@/context/SearchContext';
 
 const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(8); // Number of properties to display initially
+  const { location, checkIn, checkOut, guests } = useSearch();
 
   const { data: properties, isLoading, error } = useQuery<Property[]>({
     queryKey: ['/api/properties'],
   });
 
-  // Filter properties by selected category if needed
-  const filteredProperties = selectedCategory && properties 
-    ? properties.filter(property => 
-        property.categories?.some(cat => 
-          cat.toLowerCase() === selectedCategory.toLowerCase()
-        )
-      ) 
-    : properties;
+  // Apply all filters: category, location, dates, and guests
+  const filteredProperties = properties ? properties.filter(property => {
+    // Filter by category if selected
+    const matchesCategory = !selectedCategory || 
+      (property.categories?.some(cat => 
+        cat.toLowerCase() === selectedCategory.toLowerCase()
+      ));
+    
+    // Filter by location if specified
+    const matchesLocation = location === 'Anywhere' || 
+      property.location.toLowerCase().includes(location.toLowerCase());
+    
+    // Filter by capacity (guests)
+    const matchesGuests = property.maxGuests >= guests;
+    
+    // For date filtering, we would need booking data to check availability
+    // For now, we'll just filter by the other criteria
+    
+    return matchesCategory && matchesLocation && matchesGuests;
+  }) : [];
 
   const showMoreProperties = () => {
     setVisibleCount(prevCount => prevCount + 8);
   };
+
+  // Format date as string if available
+  const formatDateString = (date: Date | null) => {
+    if (!date) return '';
+    return new Intl.DateTimeFormat('en-US', { 
+      month: 'short', 
+      day: 'numeric' 
+    }).format(date);
+  };
+
+  // Create search summary if filters are applied
+  const hasFilters = location !== 'Anywhere' || guests > 1 || checkIn !== null || checkOut !== null;
+  const searchSummary = hasFilters ? (
+    <div className="flex flex-wrap items-center gap-2 mb-4 text-sm">
+      <span className="font-medium">Filters applied:</span>
+      {location !== 'Anywhere' && (
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+          {location}
+        </span>
+      )}
+      {checkIn && (
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+          Check-in: {formatDateString(checkIn)}
+        </span>
+      )}
+      {checkOut && (
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+          Check-out: {formatDateString(checkOut)}
+        </span>
+      )}
+      {guests > 1 && (
+        <span className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+          {guests} guests
+        </span>
+      )}
+    </div>
+  ) : null;
 
   return (
     <div className="min-h-screen">
@@ -35,6 +86,7 @@ const Home = () => {
       />
 
       <div className="max-w-[1440px] mx-auto px-6 lg:px-8 py-8">
+        {searchSummary}
         {error ? (
           <div className="text-center py-12">
             <AlertTriangle className="mx-auto h-12 w-12 text-amber-500 mb-4" />
@@ -62,9 +114,11 @@ const Home = () => {
                 // No properties found
                 <div className="col-span-full text-center py-12">
                   <p className="text-gray-500 dark:text-gray-400">
-                    {selectedCategory 
+                    {selectedCategory && !hasFilters
                       ? `No properties found in "${selectedCategory}" category.` 
-                      : "No properties available right now."}
+                      : hasFilters
+                        ? "No properties match your search criteria. Try adjusting your filters."
+                        : "No properties available right now."}
                   </p>
                 </div>
               )}

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { useLocation } from 'wouter';
 
 interface SearchContextType {
   location: string;
@@ -32,6 +33,7 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
   // State for modal control
   const [isSearchModalOpen, setIsSearchModalOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'location' | 'dates' | 'guests'>('location');
+  const [, navigate] = useLocation();
 
   // Open modal with optional starting tab
   const openSearchModal = (tab: 'location' | 'dates' | 'guests' = 'location') => {
@@ -54,10 +56,10 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
 
   // Apply search and close modal
   const applySearch = () => {
-    // Here you would typically trigger the actual search with the current parameters
-    // For now, we just close the modal
+    // Close the search modal
     closeSearchModal();
     
+    // Log the search parameters
     console.log('Search applied with:', {
       location,
       checkIn,
@@ -65,7 +67,9 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
       guests
     });
 
-    // Could dispatch an event or trigger a route change here
+    // Navigate to home page to see filtered results
+    // If we're not already on the home page
+    navigate('/');
   };
 
   const contextValue: SearchContextType = {
