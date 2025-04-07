@@ -2,8 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Category } from '@shared/schema';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
-import { SlidersHorizontal } from 'lucide-react';
 
 interface CategoryFilterProps {
   selectedCategory: string | null;
@@ -88,20 +86,8 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
           
           {/* Right shadow gradient */}
           {showRightShadow && (
-            <div className="absolute right-[70px] top-0 bottom-0 w-12 bg-gradient-to-l from-white dark:from-gray-900 to-transparent z-10"></div>
+            <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white dark:from-gray-900 to-transparent z-10"></div>
           )}
-          
-          {/* Filter button */}
-          <div className="flex-shrink-0 ml-4 z-20">
-            <Button 
-              variant="outline" 
-              className="flex items-center space-x-2 rounded-xl h-[42px] border border-gray-300 dark:border-gray-700 hover:shadow-md"
-              onClick={() => {}} // Would open a filter modal
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              <span className="text-sm font-medium">Filters</span>
-            </Button>
-          </div>
         </div>
       </div>
     </div>
