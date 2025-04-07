@@ -206,13 +206,24 @@ const BookingForm = ({ property }: BookingFormProps) => {
                       if (date) {
                         setCheckIn(date);
                         
-                        // If check-out date exists and is before or equal to new check-in date, reset it
-                        if (checkOut && date >= checkOut) {
-                          setCheckOut(undefined);
-                        }
+                        // Always set a default check-out date (5 days from check-in)
+                        const defaultCheckout = addDays(date, 5);
+                        setCheckOut(defaultCheckout);
                         
                         // Automatically switch to check-out selection after selecting check-in
                         setDateSelectionMode('checkOut');
+                        
+                        // Close this popover automatically
+                        document.body.click();
+                        
+                        // Add a small delay before showing the checkout popover
+                        setTimeout(() => {
+                          // Find and click the checkout button to open its popover
+                          const checkoutButton = document.querySelector('[aria-label="CHECKOUT"]') as HTMLElement;
+                          if (checkoutButton) {
+                            checkoutButton.click();
+                          }
+                        }, 100);
                       }
                     }}
                     disabled={(date) => date < new Date()}
@@ -226,6 +237,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
+                    aria-label="CHECKOUT"
                     className={cn(
                       "w-full flex justify-between p-0 h-auto font-normal",
                       dateSelectionMode === 'checkOut' && "ring-2 ring-primary"
@@ -256,7 +268,13 @@ const BookingForm = ({ property }: BookingFormProps) => {
                   <Calendar
                     mode="single"
                     selected={checkOut}
-                    onSelect={setCheckOut}
+                    onSelect={(date) => {
+                      if (date) {
+                        setCheckOut(date);
+                        // Close the popover after selecting a checkout date
+                        document.body.click(); // This will close the popover
+                      }
+                    }}
                     disabled={(date) => !checkIn || date <= checkIn}
                     initialFocus
                   />
