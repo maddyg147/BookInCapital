@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { format } from 'date-fns';
 import { useSearch } from '@/context/SearchContext';
 import {
@@ -21,6 +21,31 @@ import {
   Users
 } from 'lucide-react';
 
+// Extended list of locations with more details
+const LOCATIONS = [
+  'New York, NY, USA',
+  'Los Angeles, CA, USA',
+  'San Francisco, CA, USA',
+  'Miami, FL, USA',
+  'Chicago, IL, USA',
+  'Austin, TX, USA',
+  'Seattle, WA, USA',
+  'Boston, MA, USA',
+  'Denver, CO, USA',
+  'Portland, OR, USA',
+  'Washington, DC, USA',
+  'Atlanta, GA, USA',
+  'Dallas, TX, USA',
+  'Houston, TX, USA',
+  'Phoenix, AZ, USA',
+  'San Diego, CA, USA',
+  'Las Vegas, NV, USA',
+  'New Orleans, LA, USA',
+  'Nashville, TN, USA',
+  'Philadelphia, PA, USA'
+];
+
+// Use for quick selection buttons
 const POPULAR_LOCATIONS = [
   'New York, NY',
   'Los Angeles, CA',
@@ -50,13 +75,40 @@ const SearchModal = () => {
 
   // State to manage controlled tabs
   const [currentTab, setCurrentTab] = useState<string>(activeTab);
+  
+  // State for location search input
+  const [searchInput, setSearchInput] = useState('');
+  const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
+  const suggestionRef = useRef<HTMLDivElement>(null);
+  
+  // Filter locations based on search input
+  const filteredLocations = searchInput.trim() !== '' 
+    ? LOCATIONS.filter(loc => 
+        loc.toLowerCase().includes(searchInput.toLowerCase())
+      )
+    : [];
 
   // Update the currentTab when activeTab changes
   useEffect(() => {
     if (isSearchModalOpen) {
       setCurrentTab(activeTab);
+      // Initialize search input with current location
+      setSearchInput(location === 'Anywhere' ? '' : location);
     }
-  }, [activeTab, isSearchModalOpen]);
+  }, [activeTab, isSearchModalOpen, location]);
+  
+  // Handle clicks outside of the suggestions dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (suggestionRef.current && !suggestionRef.current.contains(event.target as Node)) {
+        setShowLocationSuggestions(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const handleTabChange = (value: string) => {
     setCurrentTab(value);
@@ -132,10 +184,41 @@ const SearchModal = () => {
                 <MapPin className="h-5 w-5 absolute left-3 top-2.5 text-gray-500" />
                 <Input 
                   placeholder="Search destinations"
-                  value={location === 'Anywhere' ? '' : location}
-                  onChange={(e) => setLocation(e.target.value || 'Anywhere')}
+                  value={searchInput}
+                  onChange={(e) => {
+                    setSearchInput(e.target.value);
+                    setShowLocationSuggestions(e.target.value.trim() !== '');
+                  }}
+                  onFocus={() => {
+                    if (searchInput.trim() !== '') {
+                      setShowLocationSuggestions(true);
+                    }
+                  }}
                   className="pl-10"
                 />
+                
+                {/* Location Suggestions Dropdown */}
+                {showLocationSuggestions && filteredLocations.length > 0 && (
+                  <div 
+                    ref={suggestionRef}
+                    className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg max-h-60 overflow-y-auto"
+                  >
+                    {filteredLocations.map((loc, index) => (
+                      <div 
+                        key={index}
+                        className="flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                        onClick={() => {
+                          setLocation(loc);
+                          setSearchInput(loc);
+                          setShowLocationSuggestions(false);
+                        }}
+                      >
+                        <MapPin className="h-4 w-4 mr-2 text-gray-500" />
+                        <span>{loc}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
               
               <div>
@@ -146,7 +229,10 @@ const SearchModal = () => {
                       key={loc}
                       variant="outline"
                       className="justify-start"
-                      onClick={() => setLocation(loc)}
+                      onClick={() => {
+                        setLocation(loc);
+                        setSearchInput(loc);
+                      }}
                     >
                       <MapPin className="h-4 w-4 mr-2" />
                       {loc}
