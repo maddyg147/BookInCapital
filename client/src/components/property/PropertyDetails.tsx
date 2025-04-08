@@ -9,7 +9,7 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
   return (
     <div className="flex-1">
       <div className="border-b border-gray-200 dark:border-gray-800 pb-3 pt-0 mt-3">
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex justify-between items-center mb-0">
           <h3 className="text-xl font-semibold text-gray-800 dark:text-white">
             Entire {property.bedrooms > 1 ? 'villa' : 'apartment'} hosted by Book In Capital
           </h3>
@@ -23,7 +23,7 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
             )}
           </div>
         </div>
-        <div className="flex space-x-6 text-gray-600 dark:text-gray-300 text-sm">
+        <div className="flex space-x-6 text-gray-600 dark:text-gray-300 text-sm mt-1">
           <div>{property.maxGuests} guests</div>
           <div>{property.bedrooms} {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}</div>
           <div>{property.bathrooms} {property.bathrooms === 1 ? 'bathroom' : 'bathrooms'}</div>
