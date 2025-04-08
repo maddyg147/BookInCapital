@@ -114,6 +114,7 @@ const NewListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) 
     images: property?.images || [], // Use existing images if editing
     videos: property?.videos || [], // Use existing videos if editing
     showLogo: property?.showLogo || false, // Use existing value or default to false
+    guestFavorite: property?.guestFavorite || false, // Use existing value or default to false
   };
 
   // Initialize the form
@@ -443,6 +444,29 @@ const NewListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) 
                 </FormLabel>
                 <FormDescription>
                   Display the Book In Capital logo in the property profile icon.
+                </FormDescription>
+              </div>
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="guestFavorite"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-gray-50 dark:bg-slate-900">
+              <FormControl>
+                <Checkbox
+                  checked={field.value || false}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel className="font-semibold">
+                  Guest Favorite
+                </FormLabel>
+                <FormDescription>
+                  Mark this property as a "Guest Favorite" - it will display a special badge on the property page.
                 </FormDescription>
               </div>
             </FormItem>

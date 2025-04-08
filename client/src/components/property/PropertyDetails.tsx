@@ -21,37 +21,39 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
               {property.amenities && property.amenities.includes('Pool') && <div>Pool</div>}
             </div>
             
-            <div className="mt-3 bg-gray-50 dark:bg-gray-800 rounded-xl flex items-center justify-between p-3">
-              <div className="flex items-center space-x-1">
-                <svg className="h-5 w-5 text-gray-600 dark:text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zM12 5v3M12 16v3M5 12h3M16 12h3" />
-                </svg>
-                <span className="font-medium">Guest favorite</span>
-                <svg className="h-5 w-5 text-gray-600 dark:text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zM12 5v3M12 16v3M5 12h3M16 12h3" />
-                </svg>
-              </div>
-              
-              <div className="w-px h-10 bg-gray-300 dark:bg-gray-600"></div>
-              
-              <div className="flex flex-col items-center">
-                <div className="text-xl font-semibold">4.83</div>
-                <div className="flex">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <svg key={star} className="h-4 w-4 text-black dark:text-white" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                    </svg>
-                  ))}
+            {property.guestFavorite && (
+              <div className="mt-3 bg-gray-50 dark:bg-gray-800 rounded-xl flex items-center justify-between p-3">
+                <div className="flex items-center space-x-1">
+                  <svg className="h-5 w-5 text-gray-600 dark:text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zM12 5v3M12 16v3M5 12h3M16 12h3" />
+                  </svg>
+                  <span className="font-medium">Guest favorite</span>
+                  <svg className="h-5 w-5 text-gray-600 dark:text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zM12 5v3M12 16v3M5 12h3M16 12h3" />
+                  </svg>
+                </div>
+                
+                <div className="w-px h-10 bg-gray-300 dark:bg-gray-600"></div>
+                
+                <div className="flex flex-col items-center">
+                  <div className="text-xl font-semibold">4.83</div>
+                  <div className="flex">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg key={star} className="h-4 w-4 text-black dark:text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                      </svg>
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="w-px h-10 bg-gray-300 dark:bg-gray-600"></div>
+                
+                <div className="text-center">
+                  <span className="text-xl font-semibold">47</span>
+                  <div className="underline">Reviews</div>
                 </div>
               </div>
-              
-              <div className="w-px h-10 bg-gray-300 dark:bg-gray-600"></div>
-              
-              <div className="text-center">
-                <span className="text-xl font-semibold">47</span>
-                <div className="underline">Reviews</div>
-              </div>
-            </div>
+            )}
           </div>
           <div className="h-12 w-12 bg-gray-500 dark:bg-gray-700 rounded-full flex items-center justify-center text-white">
             {property.showLogo ? (

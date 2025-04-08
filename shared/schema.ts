@@ -40,6 +40,7 @@ export const properties = pgTable("properties", {
   rating: integer("rating"),
   reviewCount: integer("review_count").default(0),
   showLogo: boolean("show_logo").default(false),  // Field to control showing logo in profile
+  guestFavorite: boolean("guest_favorite").default(false),  // Field to mark listing as guest favorite
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -58,6 +59,7 @@ export const insertPropertySchema = createInsertSchema(properties).pick({
   latitude: true,
   longitude: true,
   showLogo: true,  // Add the logo field
+  guestFavorite: true,  // Add the guest favorite field
 });
 
 // Bookings table
