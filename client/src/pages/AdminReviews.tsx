@@ -14,8 +14,17 @@ import { useToast } from '@/hooks/use-toast';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { SimpleUpload } from '@/components/admin/SimpleUpload';
 import { formatDate } from '@/lib/utils';
+import { useLocation } from 'wouter';
 
-const AdminReviews = () => {
+interface AdminReviewsProps {
+  directAdmin?: boolean;
+}
+
+const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
+  const [location] = useLocation();
+  // Check URL for directAdmin parameter
+  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const isDirectAdmin = directAdmin || urlParams.get('directAdmin') === 'true';
   const { toast } = useToast();
   const [isAddReviewOpen, setIsAddReviewOpen] = useState(false);
   const [isEditReviewOpen, setIsEditReviewOpen] = useState(false);
@@ -30,11 +39,17 @@ const AdminReviews = () => {
   });
   const [uploadedUserImage, setUploadedUserImage] = useState<string>('');
 
+  // Create a helper function for API requests with directAdmin parameter
+  const makeApiRequest = async (method: string, url: string, body?: any) => {
+    const urlWithParams = isDirectAdmin ? `${url}${url.includes('?') ? '&' : '?'}directAdmin=true` : url;
+    return apiRequest(method, urlWithParams, body);
+  };
+
   // Fetch all properties for the select dropdown
   const { data: properties = [] } = useQuery<Property[]>({
-    queryKey: ['/api/properties'],
+    queryKey: ['/api/properties', isDirectAdmin],
     queryFn: async () => {
-      const response = await apiRequest('GET', '/api/properties');
+      const response = await makeApiRequest('GET', '/api/properties');
       const jsonData = await response.json();
       return jsonData as Property[];
     },
@@ -42,10 +57,10 @@ const AdminReviews = () => {
 
   // Fetch all reviews for the selected property
   const { data: reviews = [], isLoading: isLoadingReviews, refetch: refetchReviews } = useQuery<Review[]>({
-    queryKey: ['/api/properties', selectedProperty, 'reviews'],
+    queryKey: ['/api/properties', selectedProperty, 'reviews', isDirectAdmin],
     queryFn: async () => {
       if (!selectedProperty) return [];
-      const response = await apiRequest('GET', `/api/properties/${selectedProperty}/reviews`);
+      const response = await makeApiRequest('GET', `/api/properties/${selectedProperty}/reviews`);
       const jsonData = await response.json();
       return jsonData as Review[];
     },
@@ -81,7 +96,7 @@ const AdminReviews = () => {
     }
 
     try {
-      await apiRequest(
+      await makeApiRequest(
         'POST',
         '/api/reviews',
         {
@@ -109,7 +124,7 @@ const AdminReviews = () => {
       setUploadedUserImage('');
 
       // Invalidate the query to refresh the reviews list
-      queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews', isDirectAdmin] });
     } catch (error) {
       toast({
         title: "Error",
@@ -123,7 +138,7 @@ const AdminReviews = () => {
     if (!selectedReview) return;
 
     try {
-      await apiRequest(
+      await makeApiRequest(
         'PATCH', 
         `/api/reviews/${selectedReview.id}`, 
         {
@@ -142,7 +157,7 @@ const AdminReviews = () => {
       setIsEditReviewOpen(false);
       setUploadedUserImage('');
       // Invalidate the query to refresh the reviews list
-      queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews', isDirectAdmin] });
     } catch (error) {
       toast({
         title: "Error",
@@ -156,7 +171,7 @@ const AdminReviews = () => {
     if (!selectedReview) return;
 
     try {
-      await apiRequest(
+      await makeApiRequest(
         'DELETE',
         `/api/reviews/${selectedReview.id}`
       );
@@ -168,7 +183,7 @@ const AdminReviews = () => {
 
       setIsDeleteConfirmOpen(false);
       // Invalidate the query to refresh the reviews list
-      queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews', isDirectAdmin] });
     } catch (error) {
       toast({
         title: "Error",
