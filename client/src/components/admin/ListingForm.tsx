@@ -63,14 +63,43 @@ const AMENITY_OPTIONS = [
   "Kitchen",
   "TV",
   "Washer",
+  "Dryer", 
   "Free parking",
+  "Paid parking",
   "Air conditioning",
+  "Heating",
   "Pool",
   "Hot tub",
   "Gym",
+  "Elevator",
   "Workspace",
+  "Dedicated workspace",
   "Smoking allowed",
-  "Pets allowed"
+  "Pets allowed",
+  "Carbon monoxide alarm",
+  "Smoke alarm",
+  "First aid kit",
+  "Fire extinguisher",
+  "Private entrance",
+  "Patio or balcony",
+  "Garden view",
+  "Beach access",
+  "BBQ grill",
+  "Indoor fireplace",
+  "Hair dryer",
+  "Iron",
+  "Coffee maker",
+  "Refrigerator",
+  "Microwave",
+  "Dishwasher",
+  "Dishes/silverware",
+  "Cooking basics",
+  "Private bathroom",
+  "Bathtub",
+  "Cleaning products",
+  "Bed linens",
+  "Extra pillows/blankets",
+  "Room-darkening shades"
 ];
 
 const CATEGORY_OPTIONS = [
@@ -128,15 +157,15 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   // Handle image upload
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     console.log("📸 handleFileChange called");
-    
+
     const files = e.target.files;
     console.log("📸 Files:", files ? files.length : 0, "available");
-    
+
     if (!files || files.length === 0) {
       console.log("📸 No files selected, returning early");
       return;
     }
-    
+
     // Check if adding new files exceeds the limit
     if (uploadedImages.length + files.length > MAX_IMAGES) {
       console.log("📸 Too many images:", uploadedImages.length, "existing +", files.length, "new would exceed limit of", MAX_IMAGES);
@@ -147,54 +176,54 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       });
       return;
     }
-    
+
     // Log existing images
     console.log("📸 Current images in state:", uploadedImages.length);
-    
+
     // Show loading state
     console.log("📸 Setting processing state to true");
     setIsProcessingImages(true);
-    
+
     const newImages: string[] = [];
     let completedFiles = 0;
-    
+
     try {
       // Process each file
       console.log(`📸 Starting to process ${files.length} files`);
-      
+
       Array.from(files).forEach((file: File, index) => {
         console.log(`📸 Processing file ${index + 1}/${files.length}:`, file.name, file.type, file.size);
-        
+
         const reader = new FileReader();
-        
+
         reader.onload = (event) => {
           console.log(`📸 File ${index + 1} loaded successfully`);
           completedFiles++;
-          
+
           try {
             if (event.target?.result) {
               // Convert file to data URL
               const dataUrl = event.target.result.toString();
               console.log(`📸 File ${index + 1} converted to data URL (${dataUrl.substring(0, 50)}...)`);
-              
+
               // Add the data URL to our images array
               newImages.push(dataUrl);
               console.log(`📸 Added file ${index + 1} to newImages array, now contains ${newImages.length} images`);
-              
+
               // Check if all images have been processed
               console.log(`📸 Progress: ${completedFiles}/${files.length} files processed`);
-              
+
               if (completedFiles === files.length) {
                 console.log(`📸 All ${files.length} files processed, updating state`);
-                
+
                 // Update state with all images (existing + new)
                 const allImages = [...uploadedImages, ...newImages];
                 console.log(`📸 Setting uploadedImages state with ${allImages.length} total images`);
                 setUploadedImages(allImages);
-                
+
                 console.log(`📸 Setting form value for 'images' with ${allImages.length} images`);
                 form.setValue('images', allImages);
-                
+
                 console.log(`📸 Setting processing state to false`);
                 setIsProcessingImages(false);
               }
@@ -207,24 +236,24 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             setIsProcessingImages(false);
           }
         };
-        
+
         reader.onerror = (error) => {
           console.error(`📸 ERROR reading file ${index + 1}:`, error);
           completedFiles++;
-          
+
           toast({
             title: "Image upload error",
             description: `Failed to process image ${file.name}`,
             variant: "destructive",
           });
-          
+
           // If this is the last file (successful or not), reset the processing state
           if (completedFiles === files.length) {
             console.log(`📸 All files processed (with errors), setting processing state to false`);
             setIsProcessingImages(false);
           }
         };
-        
+
         // Start reading the file
         console.log(`📸 Starting to read file ${index + 1} as data URL`);
         reader.readAsDataURL(file);
@@ -238,14 +267,14 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       });
       setIsProcessingImages(false);
     }
-    
+
     // Reset the file input
     if (fileInputRef.current) {
       console.log("📸 Resetting file input field");
       fileInputRef.current.value = '';
     }
   };
-  
+
   // Remove an image at the specified index
   const removeImage = (index: number) => {
     const newImages = [...uploadedImages];
@@ -253,22 +282,22 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     setUploadedImages(newImages);
     form.setValue('images', newImages);
   };
-  
+
   // Handle video upload
   const handleVideoChange = (e: ChangeEvent<HTMLInputElement>) => {
     console.log("🎥 handleVideoChange called");
-    
+
     const files = e.target.files;
     console.log("🎥 Files:", files ? files.length : 0, "available");
-    
+
     if (!files || files.length === 0) {
       console.log("🎥 No files selected, returning early");
       return;
     }
-    
+
     // Max 3 videos allowed
     const MAX_VIDEOS = 3;
-    
+
     // Check if adding new files exceeds the limit
     if (uploadedVideos.length + files.length > MAX_VIDEOS) {
       console.log("🎥 Too many videos:", uploadedVideos.length, "existing +", files.length, "new would exceed limit of", MAX_VIDEOS);
@@ -279,21 +308,21 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       });
       return;
     }
-    
+
     // Log existing videos
     console.log("🎥 Current videos in state:", uploadedVideos.length);
-    
+
     // Show loading state
     console.log("🎥 Setting processing state to true");
     setIsProcessingVideos(true);
-    
+
     const newVideos: string[] = [];
     let completedFiles = 0;
-    
+
     try {
       // Process each file
       console.log(`🎥 Starting to process ${files.length} files`);
-      
+
       Array.from(files).forEach((file: File, index) => {
         // Check if file is a video
         if (!file.type.startsWith('video/')) {
@@ -306,39 +335,39 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
           completedFiles++;
           return;
         }
-        
+
         console.log(`🎥 Processing file ${index + 1}/${files.length}:`, file.name, file.type, file.size);
-        
+
         const reader = new FileReader();
-        
+
         reader.onload = (event) => {
           console.log(`🎥 File ${index + 1} loaded successfully`);
           completedFiles++;
-          
+
           try {
             if (event.target?.result) {
               // Convert file to data URL
               const dataUrl = event.target.result.toString();
               console.log(`🎥 File ${index + 1} converted to data URL (${dataUrl.substring(0, 50)}...)`);
-              
+
               // Add the data URL to our videos array
               newVideos.push(dataUrl);
               console.log(`🎥 Added file ${index + 1} to newVideos array, now contains ${newVideos.length} videos`);
-              
+
               // Check if all videos have been processed
               console.log(`🎥 Progress: ${completedFiles}/${files.length} files processed`);
-              
+
               if (completedFiles === files.length) {
                 console.log(`🎥 All ${files.length} files processed, updating state`);
-                
+
                 // Update state with all videos (existing + new)
                 const allVideos = [...uploadedVideos, ...newVideos];
                 console.log(`🎥 Setting uploadedVideos state with ${allVideos.length} total videos`);
                 setUploadedVideos(allVideos);
-                
+
                 console.log(`🎥 Setting form value for 'videos' with ${allVideos.length} videos`);
                 form.setValue('videos', allVideos);
-                
+
                 console.log(`🎥 Setting processing state to false`);
                 setIsProcessingVideos(false);
               }
@@ -351,24 +380,24 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             setIsProcessingVideos(false);
           }
         };
-        
+
         reader.onerror = (error) => {
           console.error(`🎥 ERROR reading file ${index + 1}:`, error);
           completedFiles++;
-          
+
           toast({
             title: "Video upload error",
             description: `Failed to process video ${file.name}`,
             variant: "destructive",
           });
-          
+
           // If this is the last file (successful or not), reset the processing state
           if (completedFiles === files.length) {
             console.log(`🎥 All files processed (with errors), setting processing state to false`);
             setIsProcessingVideos(false);
           }
         };
-        
+
         // Start reading the file
         console.log(`🎥 Starting to read file ${index + 1} as data URL`);
         reader.readAsDataURL(file);
@@ -382,14 +411,14 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       });
       setIsProcessingVideos(false);
     }
-    
+
     // Reset the file input
     if (videoInputRef.current) {
       console.log("🎥 Resetting video input field");
       videoInputRef.current.value = '';
     }
   };
-  
+
   // Remove a video at the specified index
   const removeVideo = (index: number) => {
     const newVideos = [...uploadedVideos];
@@ -401,13 +430,13 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   // Check for directAdmin parameter in URL or via props
   const currentUrl = window.location.href;
   const hasDirectAdmin = directAdmin || currentUrl.includes('directAdmin=true');
-  
+
   // Mutation for saving the property
   const { mutate: saveProperty, isPending } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
       // Add directAdmin parameter if it exists
       const directAdminParam = hasDirectAdmin ? '?directAdmin=true' : '';
-      
+
       if (isEditing) {
         return apiRequest('PUT', `/api/properties/${property.id}${directAdminParam}`, data);
       } else {
@@ -441,20 +470,20 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   // Form submission handler
   const onSubmit = (data: FormValues) => {
     console.log("ListingForm - Form Data from form:", data);
-    
+
     // Ensure we're using the latest uploaded media
     const formData = {
       ...data,
       images: uploadedImages,
       videos: uploadedVideos
     };
-    
+
     console.log("ListingForm - Final formData being sent:", formData);
-    
+
     // Check for large payloads
     const jsonPayload = JSON.stringify(formData);
     const payloadSizeMB = (jsonPayload.length / 1024 / 1024).toFixed(2);
-    
+
     if (parseFloat(payloadSizeMB) > 10) {
       toast({
         title: "Warning: Large payload",
@@ -462,7 +491,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
         variant: "destructive",
       });
     }
-    
+
     // Submit the form data
     saveProperty(formData);
   };
@@ -484,7 +513,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
             name="location"
@@ -499,7 +528,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             )}
           />
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
             control={form.control}
@@ -521,7 +550,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
             name="longitude"
@@ -543,7 +572,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             )}
           />
         </div>
-        
+
         <FormField
           control={form.control}
           name="description"
@@ -561,7 +590,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             </FormItem>
           )}
         />
-        
+
         <FormField
           control={form.control}
           name="showLogo"
@@ -584,9 +613,9 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             </FormItem>
           )}
         />
-        
 
-        
+
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <FormField
             control={form.control}
@@ -606,7 +635,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
             name="bedrooms"
@@ -634,7 +663,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
             name="bathrooms"
@@ -663,7 +692,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             )}
           />
         </div>
-        
+
         <FormField
           control={form.control}
           name="maxGuests"
@@ -691,7 +720,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             </FormItem>
           )}
         />
-        
+
         <FormField
           control={form.control}
           name="images"
@@ -701,7 +730,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
               <FormDescription>
                 Each property requires at least {MIN_IMAGES} images (maximum {MAX_IMAGES}).
               </FormDescription>
-              
+
               <SimpleUpload 
                 onImagesUploaded={(newImages) => {
                   // Make sure we don't exceed the maximum
@@ -711,7 +740,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                 }} 
                 maxImages={MAX_IMAGES - uploadedImages.length}
               />
-              
+
               {/* Image preview */}
               {uploadedImages.length > 0 && (
                 <ScrollArea className="h-44 w-full rounded-md border mt-4">
@@ -739,19 +768,19 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                   </div>
                 </ScrollArea>
               )}
-              
+
               {uploadedImages.length === 0 && (
                 <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground mt-4">
                   <ImageIcon className="h-5 w-5 mr-2" />
                   <span>No images uploaded yet</span>
                 </div>
               )}
-              
+
               <FormMessage />
             </FormItem>
           )}
         />
-        
+
         <FormField
           control={form.control}
           name="videos"
@@ -761,7 +790,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
               <FormDescription>
                 You can upload up to 3 videos of your property to showcase features.
               </FormDescription>
-              
+
               <div className="flex items-center gap-3 mb-4">
                 <Button
                   type="button"
@@ -791,7 +820,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                   multiple={uploadedVideos.length < 2}
                 />
               </div>
-              
+
               {/* Video preview */}
               {uploadedVideos.length > 0 && (
                 <ScrollArea className="h-44 w-full rounded-md border">
@@ -819,18 +848,18 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                   </div>
                 </ScrollArea>
               )}
-              
+
               {uploadedVideos.length === 0 && (
                 <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground">
                   <span>No videos uploaded yet</span>
                 </div>
               )}
-              
+
               <FormMessage />
             </FormItem>
           )}
         />
-        
+
         <div className="space-y-4">
           <FormLabel>Amenities</FormLabel>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -861,7 +890,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             ))}
           </div>
         </div>
-        
+
         <div className="space-y-4">
           <FormLabel>Categories</FormLabel>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -892,7 +921,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
             ))}
           </div>
         </div>
-        
+
         <div className="pt-4 flex justify-end space-x-4">
           <Button 
             type="button" 
