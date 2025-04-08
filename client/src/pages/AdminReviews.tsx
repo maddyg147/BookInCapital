@@ -41,7 +41,9 @@ const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
 
   // Create a helper function for API requests with directAdmin parameter
   const makeApiRequest = async (method: string, url: string, body?: any) => {
+    console.log("Is direct admin mode:", isDirectAdmin);
     const urlWithParams = isDirectAdmin ? `${url}${url.includes('?') ? '&' : '?'}directAdmin=true` : url;
+    console.log(`Making ${method} request to ${urlWithParams}`);
     return apiRequest(method, urlWithParams, body);
   };
 
@@ -231,7 +233,7 @@ const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
                 <span>Add Review</span>
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-lg overflow-y-auto max-h-[85vh]">
               <DialogHeader>
                 <DialogTitle>Add New Review</DialogTitle>
               </DialogHeader>
@@ -284,12 +286,14 @@ const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="userImage">Upload User Image (optional)</Label>
-                  <SimpleUpload 
-                    singleImage={true}
-                    onSingleImageUploaded={handleImageUploaded}
-                    onImagesUploaded={() => {}}
-                    maxImages={1}
-                  />
+                  <div className="max-w-full overflow-hidden">
+                    <SimpleUpload 
+                      singleImage={true}
+                      onSingleImageUploaded={handleImageUploaded}
+                      onImagesUploaded={() => {}}
+                      maxImages={1}
+                    />
+                  </div>
                   {formData.userImage && (
                     <div className="mt-2">
                       <div className="h-16 w-16 rounded-full overflow-hidden">
@@ -417,7 +421,7 @@ const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
 
         {/* Edit Review Dialog */}
         <Dialog open={isEditReviewOpen} onOpenChange={setIsEditReviewOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-lg overflow-y-auto max-h-[85vh]">
             <DialogHeader>
               <DialogTitle>Edit Review</DialogTitle>
             </DialogHeader>
@@ -452,12 +456,14 @@ const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="userImage">Upload User Image (optional)</Label>
-                <SimpleUpload 
-                  singleImage={true}
-                  onSingleImageUploaded={handleImageUploaded}
-                  onImagesUploaded={() => {}}
-                  maxImages={1}
-                />
+                <div className="max-w-full overflow-hidden">
+                  <SimpleUpload 
+                    singleImage={true}
+                    onSingleImageUploaded={handleImageUploaded}
+                    onImagesUploaded={() => {}}
+                    maxImages={1}
+                  />
+                </div>
                 {formData.userImage && (
                   <div className="mt-2">
                     <div className="h-16 w-16 rounded-full overflow-hidden">
@@ -487,7 +493,7 @@ const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>Confirm Delete</DialogTitle>
             </DialogHeader>

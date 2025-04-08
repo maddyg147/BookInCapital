@@ -33,7 +33,13 @@ export async function apiRequest(
   }
   
   try {
-    const res = await fetch(url, {
+    // Extract URL parameters
+    const urlObj = new URL(url, window.location.origin);
+    
+    // For server fetch, we need to recreate the proper URL
+    const fetchUrl = urlObj.pathname + urlObj.search;
+    
+    const res = await fetch(fetchUrl, {
       method,
       headers: data ? { 
         "Content-Type": "application/json",
@@ -65,7 +71,19 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
+    let url = queryKey[0] as string;
+    
+    // Check if directAdmin flag is present in the queryKey array
+    if (queryKey.length > 1 && queryKey[1] === true) {
+      // Add directAdmin=true to the URL parameters
+      url = `${url}${url.includes('?') ? '&' : '?'}directAdmin=true`;
+    }
+    
+    // Extract URL parameters to use pathname + search
+    const urlObj = new URL(url, window.location.origin);
+    const fetchUrl = urlObj.pathname + urlObj.search;
+    
+    const res = await fetch(fetchUrl, {
       credentials: "include",
     });
 
