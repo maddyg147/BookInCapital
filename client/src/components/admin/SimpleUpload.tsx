@@ -6,6 +6,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 interface SimpleUploadProps {
   onImagesUploaded: (images: string[]) => void;
   maxImages: number;
+  singleImage?: boolean;
+  onSingleImageUploaded?: (image: string) => void;
 }
 
 // Use Full HD resolution (1920 × 1080) for better performance
@@ -15,7 +17,7 @@ const JPEG_QUALITY = 0.85;
 // Maximum allowed image size per image in MB (after compression)
 const MAX_IMAGE_SIZE_MB = 3;
 
-export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps) {
+export function SimpleUpload({ onImagesUploaded, maxImages, singleImage = false, onSingleImageUploaded }: SimpleUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -142,8 +144,13 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
         if (totalSizeMB > 19) {
           setErrorMessage(`Total image size (${totalSizeMB.toFixed(2)}MB) exceeds server limit. Try fewer or smaller images.`);
         } else {
-          // Call the callback with processed images
-          onImagesUploaded(imagesToAdd);
+          // For single image upload mode, use the dedicated callback
+          if (singleImage && onSingleImageUploaded) {
+            onSingleImageUploaded(imagesToAdd[0]);
+          } else {
+            // Call the regular callback with processed images
+            onImagesUploaded(imagesToAdd);
+          }
         }
       }
     } catch (error) {
@@ -183,11 +190,14 @@ export function SimpleUpload({ onImagesUploaded, maxImages }: SimpleUploadProps)
             type="file"
             onChange={handleFileChange}
             accept="image/*"
-            multiple
+            multiple={!singleImage}
             className="w-full py-2"
           />
           <p className="text-sm text-muted-foreground mt-2">
-            Select up to {maxImages} images. Each image should be less than {MAX_IMAGE_SIZE_MB}MB after compression.
+            {singleImage 
+              ? `Select a profile image (max size ${MAX_IMAGE_SIZE_MB}MB after compression).`
+              : `Select up to ${maxImages} images. Each image should be less than ${MAX_IMAGE_SIZE_MB}MB after compression.`
+            }
           </p>
           <p className="text-xs text-muted-foreground">
             Images will be resized to fit Full HD resolution with optimized quality.

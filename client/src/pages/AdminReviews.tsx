@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import AdminLayout from '@/components/admin/AdminLayout';
+import { SimpleUpload } from '@/components/admin/SimpleUpload';
 import { formatDate } from '@/lib/utils';
 
 const AdminReviews = () => {
@@ -27,6 +28,7 @@ const AdminReviews = () => {
     userName: '',
     userImage: '',
   });
+  const [uploadedUserImage, setUploadedUserImage] = useState<string>('');
 
   // Fetch all properties for the select dropdown
   const { data: properties = [] } = useQuery<Property[]>({
@@ -61,6 +63,11 @@ const AdminReviews = () => {
     } else if (name === 'rating') {
       setFormData(prev => ({ ...prev, rating: parseInt(value) }));
     }
+  };
+  
+  const handleImageUploaded = (image: string) => {
+    setUploadedUserImage(image);
+    setFormData(prev => ({ ...prev, userImage: image }));
   };
 
   const handleAddReview = async () => {
@@ -99,6 +106,7 @@ const AdminReviews = () => {
         userName: '',
         userImage: '',
       });
+      setUploadedUserImage('');
 
       // Invalidate the query to refresh the reviews list
       queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews'] });
@@ -132,6 +140,7 @@ const AdminReviews = () => {
       });
 
       setIsEditReviewOpen(false);
+      setUploadedUserImage('');
       // Invalidate the query to refresh the reviews list
       queryClient.invalidateQueries({ queryKey: ['/api/properties', selectedProperty, 'reviews'] });
     } catch (error) {
@@ -259,14 +268,20 @@ const AdminReviews = () => {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="userImage">User Image URL (optional)</Label>
-                  <Input
-                    id="userImage"
-                    name="userImage"
-                    value={formData.userImage}
-                    onChange={handleInputChange}
-                    placeholder="https://example.com/user-image.jpg"
+                  <Label htmlFor="userImage">Upload User Image (optional)</Label>
+                  <SimpleUpload 
+                    singleImage={true}
+                    onSingleImageUploaded={handleImageUploaded}
+                    onImagesUploaded={() => {}}
+                    maxImages={1}
                   />
+                  {formData.userImage && (
+                    <div className="mt-2">
+                      <div className="h-16 w-16 rounded-full overflow-hidden">
+                        <img src={formData.userImage} alt="User" className="h-full w-full object-cover" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="comment">Review Comment</Label>
@@ -421,14 +436,20 @@ const AdminReviews = () => {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="userImage">User Image URL (optional)</Label>
-                <Input
-                  id="userImage"
-                  name="userImage"
-                  value={formData.userImage}
-                  onChange={handleInputChange}
-                  placeholder="https://example.com/user-image.jpg"
+                <Label htmlFor="userImage">Upload User Image (optional)</Label>
+                <SimpleUpload 
+                  singleImage={true}
+                  onSingleImageUploaded={handleImageUploaded}
+                  onImagesUploaded={() => {}}
+                  maxImages={1}
                 />
+                {formData.userImage && (
+                  <div className="mt-2">
+                    <div className="h-16 w-16 rounded-full overflow-hidden">
+                      <img src={formData.userImage} alt="User" className="h-full w-full object-cover" />
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="comment">Review Comment</Label>
