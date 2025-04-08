@@ -68,20 +68,20 @@ const PropertyDetails = () => {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold mt-6 mb-2">{property.title}</h1>
+      <h1 className="text-3xl font-bold mt-4 mb-2">{property.title}</h1>
       <PropertyGallery 
         images={property.images} 
         videos={property.videos || []} 
         title={property.title} 
       />
       
-      <div className="flex flex-col md:flex-row gap-6 mt-2">
+      <div className="flex flex-col md:flex-row gap-6 mt-0">
         <div className="flex-1">
           <PropertyDetailsComponent property={property} />
           <PropertyReviews propertyId={property.id} />
           <PropertyMap property={property} />
         </div>
-        <div className="md:w-80 flex-shrink-0 mb-12 md:pt-4">
+        <div className="md:w-80 flex-shrink-0 mb-12">
           <div className="sticky top-24">
             <BookingForm property={property} />
           </div>

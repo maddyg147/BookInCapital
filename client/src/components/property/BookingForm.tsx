@@ -169,8 +169,8 @@ const BookingForm = ({ property }: BookingFormProps) => {
 
   return (
     <div className="w-full">
-      <div className="border border-gray-200 dark:border-gray-800 rounded-xl p-6 bg-white dark:bg-gray-800 shadow-lg">
-        <div className="mb-4">
+      <div className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 bg-white dark:bg-gray-800 shadow-lg">
+        <div className="mb-3">
           <span className="text-xl font-semibold text-gray-800 dark:text-white">${property.price}</span>
           <span className="text-gray-600 dark:text-gray-300"> night</span>
         </div>
