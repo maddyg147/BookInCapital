@@ -76,7 +76,7 @@ const PropertyDetails = () => {
       />
       
       <div className="flex flex-col md:flex-row gap-6 mt-0">
-        <div className="flex-1">
+        <div className="flex-1 mt-0">
           <PropertyDetailsComponent property={property} />
           <PropertyReviews propertyId={property.id} />
           <PropertyMap property={property} />

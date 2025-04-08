@@ -8,7 +8,7 @@ interface PropertyDetailsProps {
 const PropertyDetails = ({ property }: PropertyDetailsProps) => {
   return (
     <div className="flex-1">
-      <div className="border-b border-gray-200 dark:border-gray-800 pb-4 pt-1">
+      <div className="border-b border-gray-200 dark:border-gray-800 pb-3 pt-0 mt-0">
         <div className="flex justify-between items-center mb-2">
           <h3 className="text-xl font-semibold text-gray-800 dark:text-white">
             Entire {property.bedrooms > 1 ? 'villa' : 'apartment'} hosted by Book In Capital
