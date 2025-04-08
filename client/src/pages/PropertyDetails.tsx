@@ -68,6 +68,7 @@ const PropertyDetails = () => {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 className="text-3xl font-bold mt-6 mb-4">{property.title}</h1>
       <PropertyGallery 
         images={property.images} 
         videos={property.videos || []} 
