@@ -39,6 +39,7 @@ export const properties = pgTable("properties", {
   longitude: text("longitude"),
   rating: integer("rating"),
   reviewCount: integer("review_count").default(0),
+  showLogo: boolean("show_logo").default(false),  // Field to control showing logo in profile
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -56,6 +57,7 @@ export const insertPropertySchema = createInsertSchema(properties).pick({
   categories: true,
   latitude: true,
   longitude: true,
+  showLogo: true,  // Add the logo field
 });
 
 // Bookings table

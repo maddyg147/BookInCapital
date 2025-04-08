@@ -53,7 +53,14 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
               <span className="ml-1 text-sm">{property.rating || '4.9'}</span>
             </div>
           </div>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Hosted by Book In Capital</p>
+          <div className="flex items-center mt-1">
+            {property.showLogo ? (
+              <div className="h-5 w-5 bg-gray-500 dark:bg-gray-700 rounded-full flex items-center justify-center text-white mr-2">
+                <span className="text-[8px] font-bold">BIC</span>
+              </div>
+            ) : null}
+            <p className="text-gray-500 dark:text-gray-400 text-sm">Hosted by Book In Capital</p>
+          </div>
           <p className="text-gray-500 dark:text-gray-400 text-sm">5 nights · May 12-17</p>
           <p className="mt-2">
             <span className="font-semibold text-gray-700 dark:text-white">${property.price}</span> night

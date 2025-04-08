@@ -115,6 +115,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     longitude: property?.longitude || '',
     images: property?.images || [], // Use existing images if editing
     videos: property?.videos || [], // Use existing videos if editing
+    showLogo: property?.showLogo || false, // Use existing value or default to false
   };
 
   // Initialize the form
@@ -552,6 +553,29 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                 />
               </FormControl>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="showLogo"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+              <FormControl>
+                <Checkbox
+                  checked={field.value || false}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>
+                  Show Book In Capital Logo
+                </FormLabel>
+                <FormDescription>
+                  Display the Book In Capital logo in the property profile icon.
+                </FormDescription>
+              </div>
             </FormItem>
           )}
         />
