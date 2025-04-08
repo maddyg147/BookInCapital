@@ -38,6 +38,8 @@ export interface IStorage {
   // Review operations
   getPropertyReviews(propertyId: number): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
+  updateReview(id: number, reviewData: Partial<InsertReview>): Promise<Review | undefined>;
+  deleteReview(id: number): Promise<boolean>;
 }
 
 // Database storage implementation
@@ -151,6 +153,20 @@ export class DatabaseStorage implements IStorage {
   async createReview(insertReview: InsertReview): Promise<Review> {
     const [review] = await db.insert(reviews).values(insertReview).returning();
     return review;
+  }
+
+  async updateReview(id: number, reviewData: Partial<InsertReview>): Promise<Review | undefined> {
+    const [review] = await db
+      .update(reviews)
+      .set(reviewData)
+      .where(eq(reviews.id, id))
+      .returning();
+    return review || undefined;
+  }
+
+  async deleteReview(id: number): Promise<boolean> {
+    const result = await db.delete(reviews).where(eq(reviews.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
   }
 }
 

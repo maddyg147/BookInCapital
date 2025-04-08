@@ -8,7 +8,8 @@ import {
   CalendarRange, 
   Settings, 
   LogOut,
-  Building
+  Building,
+  Star
 } from 'lucide-react';
 
 interface AdminLayoutProps {
@@ -24,6 +25,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Listings', href: '/admin/listings', icon: Building },
     { name: 'Bookings', href: '/admin/bookings', icon: CalendarRange },
+    { name: 'Reviews', href: '/admin/reviews', icon: Star },
     { name: 'Settings', href: '/admin/settings', icon: Settings },
   ];
 

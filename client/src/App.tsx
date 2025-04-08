@@ -14,6 +14,7 @@ import PropertyDetails from "./pages/PropertyDetails";
 import Admin from "./pages/Admin";
 import AdminListings from "./pages/AdminListings";
 import AdminBookings from "./pages/AdminBookings";
+import AdminReviews from "./pages/AdminReviews";
 import AuthModal from "./components/auth/AuthModal";
 import SearchModal from "./components/search/SearchModal";
 import { toast } from "@/hooks/use-toast";
@@ -79,6 +80,9 @@ function App() {
                   </Route>
                   <Route path="/admin/bookings">
                     {(params) => <ProtectedAdminRoute component={AdminBookings} params={params} />}
+                  </Route>
+                  <Route path="/admin/reviews">
+                    {(params) => <ProtectedAdminRoute component={AdminReviews} params={params} />}
                   </Route>
                   <Route component={NotFound} />
                 </Switch>
