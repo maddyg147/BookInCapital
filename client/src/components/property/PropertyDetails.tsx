@@ -8,8 +8,8 @@ interface PropertyDetailsProps {
 const PropertyDetails = ({ property }: PropertyDetailsProps) => {
   return (
     <div className="flex-1">
-      <div className="border-b border-gray-200 dark:border-gray-800 pb-6">
-        <div className="flex justify-between items-center mb-4">
+      <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
+        <div className="flex justify-between items-center mb-3">
           <h3 className="text-xl font-semibold text-gray-800 dark:text-white">
             Entire {property.bedrooms > 1 ? 'villa' : 'apartment'} hosted by Book In Capital
           </h3>
@@ -27,8 +27,8 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
         </div>
       </div>
       
-      <div className="py-6 border-b border-gray-200 dark:border-gray-800">
-        <div className="flex items-start space-x-4 mb-4">
+      <div className="py-4 border-b border-gray-200 dark:border-gray-800">
+        <div className="flex items-start space-x-4 mb-3">
           <div className="bg-gray-100 dark:bg-gray-800 p-2 rounded-lg">
             <Home className="h-6 w-6 text-gray-600 dark:text-gray-300" />
           </div>
@@ -65,8 +65,8 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
         </div>
       </div>
       
-      <div className="py-6 border-b border-gray-200 dark:border-gray-800">
-        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">About this space</h3>
+      <div className="py-4 border-b border-gray-200 dark:border-gray-800">
+        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-3">About this space</h3>
         <p className="text-gray-600 dark:text-gray-300 mb-4">
           {property.description}
         </p>
@@ -75,8 +75,8 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
         </p>
       </div>
       
-      <div className="py-6 border-b border-gray-200 dark:border-gray-800">
-        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">What this place offers</h3>
+      <div className="py-4 border-b border-gray-200 dark:border-gray-800">
+        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-3">What this place offers</h3>
         <div className="grid grid-cols-2 gap-4">
           {property.amenities && property.amenities.map((amenity, index) => (
             <div key={index} className="flex items-center space-x-4">
