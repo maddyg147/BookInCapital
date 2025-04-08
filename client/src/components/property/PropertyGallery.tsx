@@ -9,12 +9,15 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 
 interface PropertyGalleryProps {
   images: string[];
+  videos?: string[];
   title: string;
 }
 
-const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
+const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showFullGallery, setShowFullGallery] = useState(false);
+  const [mediaType, setMediaType] = useState<'images' | 'videos'>('images');
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
 
   // Safe guard against empty images array
   if (!images || !images.length) {
@@ -22,6 +25,8 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
       'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=800&q=80'
     ];
   }
+  
+  const hasVideos = videos && videos.length > 0;
 
   const nextImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -31,6 +36,20 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
   const prevImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
+  };
+  
+  const nextVideo = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videos.length);
+  };
+
+  const prevVideo = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videos.length) % videos.length);
+  };
+  
+  const toggleMediaType = () => {
+    setMediaType(mediaType === 'images' ? 'videos' : 'images');
   };
 
   return (
@@ -90,7 +109,30 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
           </div>
         )}
         
-        {images.length > 4 && (
+        {hasVideos ? (
+          // Show video thumbnail in fourth position if videos are available
+          <div 
+            className="hidden md:block overflow-hidden rounded-md relative cursor-pointer" 
+            onClick={() => {
+              setShowFullGallery(true);
+              setMediaType('videos');
+            }}
+          >
+            <div className="relative w-full h-full bg-black">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="p-3 rounded-full bg-white/30 backdrop-blur-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+              </div>
+              <div className="absolute bottom-4 left-4 bg-black/70 text-white px-2 py-1 rounded-md text-sm">
+                {videos.length} video{videos.length !== 1 ? 's' : ''}
+              </div>
+            </div>
+          </div>
+        ) : images.length > 4 && (
+          // Otherwise show the 5th image (if available)
           <div className="hidden md:block overflow-hidden rounded-md relative cursor-pointer" onClick={() => setShowFullGallery(true)}>
             <img 
               src={images[4]} 
@@ -113,7 +155,37 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
         <DialogContent className="w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] p-0">
           <div className="flex flex-col h-full bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
             <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
-              <h2 className="text-xl font-bold">{title} - Photos</h2>
+              <div className="flex items-center space-x-4">
+                <h2 className="text-xl font-bold">{title}</h2>
+                
+                {hasVideos && (
+                  <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full p-1">
+                    <button 
+                      onClick={() => setMediaType('images')}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-sm font-medium transition-colors",
+                        mediaType === 'images' 
+                          ? "bg-white dark:bg-gray-700 shadow" 
+                          : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
+                      )}
+                    >
+                      Photos
+                    </button>
+                    <button 
+                      onClick={() => setMediaType('videos')}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-sm font-medium transition-colors",
+                        mediaType === 'videos' 
+                          ? "bg-white dark:bg-gray-700 shadow" 
+                          : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
+                      )}
+                    >
+                      Videos
+                    </button>
+                  </div>
+                )}
+              </div>
+              
               <DialogClose asChild>
                 <button 
                   className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -125,41 +197,87 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
             </div>
             
             <div className="flex-1 bg-gray-100 dark:bg-gray-800 relative overflow-hidden">
-              <div className="h-full w-full flex items-center justify-center p-4">
-                <img
-                  src={images[currentImageIndex]}
-                  alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
-                  className="max-h-[calc(90vh-150px)] max-w-[85vw] object-contain"
-                />
-              </div>
-              
-              {images.length > 1 && (
-                <>
-                  <button
-                    onClick={prevImage}
-                    className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
+              {mediaType === 'images' ? (
+                // Image display
+                <div className="h-full w-full flex items-center justify-center p-4">
+                  <img
+                    src={images[currentImageIndex]}
+                    alt={`${title} - photo ${currentImageIndex + 1} of ${images.length}`}
+                    className="max-h-[calc(90vh-150px)] max-w-[85vw] object-contain"
+                  />
                   
-                  <button
-                    onClick={nextImage}
-                    className="absolute right-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
-                    aria-label="Next image"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </>
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        onClick={prevImage}
+                        className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                        aria-label="Previous image"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      
+                      <button
+                        onClick={nextImage}
+                        className="absolute right-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                        aria-label="Next image"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </>
+                  )}
+                  
+                  <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                    {currentImageIndex + 1} / {images.length}
+                  </div>
+                </div>
+              ) : (
+                // Video display
+                <div className="h-full w-full flex items-center justify-center p-4 bg-black">
+                  {videos.length > 0 ? (
+                    <video
+                      src={videos[currentVideoIndex]}
+                      controls
+                      autoPlay
+                      className="max-h-[calc(90vh-150px)] max-w-[85vw]"
+                    />
+                  ) : (
+                    <div className="text-center text-white p-8">
+                      <p>No videos available for this property.</p>
+                    </div>
+                  )}
+                  
+                  {videos.length > 1 && (
+                    <>
+                      <button
+                        onClick={prevVideo}
+                        className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                        aria-label="Previous video"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      
+                      <button
+                        onClick={nextVideo}
+                        className="absolute right-6 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-white dark:bg-gray-700 shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                        aria-label="Next video"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </>
+                  )}
+                  
+                  {videos.length > 0 && (
+                    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                      {currentVideoIndex + 1} / {videos.length}
+                    </div>
+                  )}
+                </div>
               )}
-              
-              <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
-                {currentImageIndex + 1} / {images.length}
-              </div>
             </div>
             
-            {images.length > 1 && (
-              <div className="p-4 border-t border-gray-200 dark:border-gray-800 overflow-x-auto">
+            {/* Thumbnails section */}
+            <div className="p-4 border-t border-gray-200 dark:border-gray-800 overflow-x-auto">
+              {mediaType === 'images' && images.length > 1 && (
                 <div className="flex gap-2">
                   {images.map((image, index) => (
                     <button
@@ -178,8 +296,27 @@ const PropertyGallery = ({ images, title }: PropertyGalleryProps) => {
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+              
+              {mediaType === 'videos' && videos.length > 1 && (
+                <div className="flex gap-2">
+                  {videos.map((video, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentVideoIndex(index)}
+                      className={cn(
+                        "h-16 w-24 flex-shrink-0 rounded-md overflow-hidden border-2 bg-black",
+                        currentVideoIndex === index ? "border-[#FF385C]" : "border-transparent"
+                      )}
+                    >
+                      <div className="w-full h-full flex items-center justify-center">
+                        <span className="text-xs text-white">Video {index + 1}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

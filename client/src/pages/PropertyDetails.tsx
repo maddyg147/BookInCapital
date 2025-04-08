@@ -68,7 +68,11 @@ const PropertyDetails = () => {
 
   return (
     <div className="container mx-auto">
-      <PropertyGallery images={property.images} title={property.title} />
+      <PropertyGallery 
+        images={property.images} 
+        videos={property.videos} 
+        title={property.title} 
+      />
       
       <div className="flex flex-col md:flex-row gap-8 px-4 md:px-6">
         <div className="flex-1">

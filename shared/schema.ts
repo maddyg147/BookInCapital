@@ -29,6 +29,7 @@ export const properties = pgTable("properties", {
   location: text("location").notNull(),
   price: integer("price").notNull(),
   images: text("images").array().notNull(),
+  videos: text("videos").array(),  // New field for video URLs
   bedrooms: integer("bedrooms").notNull(),
   bathrooms: integer("bathrooms").notNull(),
   maxGuests: integer("max_guests").notNull(),
@@ -47,6 +48,7 @@ export const insertPropertySchema = createInsertSchema(properties).pick({
   location: true,
   price: true,
   images: true,
+  videos: true,  // Include videos in the insert schema
   bedrooms: true,
   bathrooms: true,
   maxGuests: true,

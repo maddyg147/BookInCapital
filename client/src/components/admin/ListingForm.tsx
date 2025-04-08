@@ -42,6 +42,11 @@ const formSchema = insertPropertySchema
     images: z.array(z.string())
       .min(MIN_IMAGES, `At least ${MIN_IMAGES} images are required`)
       .max(MAX_IMAGES, `Maximum of ${MAX_IMAGES} images allowed`)
+      .default([]),
+    // Optional videos field (up to 3 videos)
+    videos: z.array(z.string())
+      .max(3, 'Maximum of 3 videos allowed')
+      .optional()
       .default([])
   });
 
@@ -88,10 +93,13 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   const queryClient = useQueryClient();
   const isEditing = !!property;
 
-  // State for managing uploaded images and loading state
+  // State for managing uploaded media and loading state
   const [uploadedImages, setUploadedImages] = useState<string[]>(property?.images || []);
+  const [uploadedVideos, setUploadedVideos] = useState<string[]>(property?.videos || []);
   const [isProcessingImages, setIsProcessingImages] = useState(false);
+  const [isProcessingVideos, setIsProcessingVideos] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   const defaultValues: FormValues = {
     title: property?.title || '',
@@ -106,6 +114,7 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     latitude: property?.latitude || '',
     longitude: property?.longitude || '',
     images: property?.images || [], // Use existing images if editing
+    videos: property?.videos || [], // Use existing videos if editing
   };
 
   // Initialize the form
@@ -242,6 +251,150 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
     setUploadedImages(newImages);
     form.setValue('images', newImages);
   };
+  
+  // Handle video upload
+  const handleVideoChange = (e: ChangeEvent<HTMLInputElement>) => {
+    console.log("🎥 handleVideoChange called");
+    
+    const files = e.target.files;
+    console.log("🎥 Files:", files ? files.length : 0, "available");
+    
+    if (!files || files.length === 0) {
+      console.log("🎥 No files selected, returning early");
+      return;
+    }
+    
+    // Max 3 videos allowed
+    const MAX_VIDEOS = 3;
+    
+    // Check if adding new files exceeds the limit
+    if (uploadedVideos.length + files.length > MAX_VIDEOS) {
+      console.log("🎥 Too many videos:", uploadedVideos.length, "existing +", files.length, "new would exceed limit of", MAX_VIDEOS);
+      toast({
+        title: "Too many videos",
+        description: `You can upload a maximum of ${MAX_VIDEOS} videos.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Log existing videos
+    console.log("🎥 Current videos in state:", uploadedVideos.length);
+    
+    // Show loading state
+    console.log("🎥 Setting processing state to true");
+    setIsProcessingVideos(true);
+    
+    const newVideos: string[] = [];
+    let completedFiles = 0;
+    
+    try {
+      // Process each file
+      console.log(`🎥 Starting to process ${files.length} files`);
+      
+      Array.from(files).forEach((file: File, index) => {
+        // Check if file is a video
+        if (!file.type.startsWith('video/')) {
+          console.log(`🎥 File ${index + 1} is not a video:`, file.type);
+          toast({
+            title: "Invalid file type",
+            description: `${file.name} is not a video file.`,
+            variant: "destructive",
+          });
+          completedFiles++;
+          return;
+        }
+        
+        console.log(`🎥 Processing file ${index + 1}/${files.length}:`, file.name, file.type, file.size);
+        
+        const reader = new FileReader();
+        
+        reader.onload = (event) => {
+          console.log(`🎥 File ${index + 1} loaded successfully`);
+          completedFiles++;
+          
+          try {
+            if (event.target?.result) {
+              // Convert file to data URL
+              const dataUrl = event.target.result.toString();
+              console.log(`🎥 File ${index + 1} converted to data URL (${dataUrl.substring(0, 50)}...)`);
+              
+              // Add the data URL to our videos array
+              newVideos.push(dataUrl);
+              console.log(`🎥 Added file ${index + 1} to newVideos array, now contains ${newVideos.length} videos`);
+              
+              // Check if all videos have been processed
+              console.log(`🎥 Progress: ${completedFiles}/${files.length} files processed`);
+              
+              if (completedFiles === files.length) {
+                console.log(`🎥 All ${files.length} files processed, updating state`);
+                
+                // Update state with all videos (existing + new)
+                const allVideos = [...uploadedVideos, ...newVideos];
+                console.log(`🎥 Setting uploadedVideos state with ${allVideos.length} total videos`);
+                setUploadedVideos(allVideos);
+                
+                console.log(`🎥 Setting form value for 'videos' with ${allVideos.length} videos`);
+                form.setValue('videos', allVideos);
+                
+                console.log(`🎥 Setting processing state to false`);
+                setIsProcessingVideos(false);
+              }
+            } else {
+              console.error(`🎥 ERROR: File ${index + 1} result is null or undefined`);
+              setIsProcessingVideos(false);
+            }
+          } catch (err) {
+            console.error(`🎥 ERROR in onload callback for file ${index + 1}:`, err);
+            setIsProcessingVideos(false);
+          }
+        };
+        
+        reader.onerror = (error) => {
+          console.error(`🎥 ERROR reading file ${index + 1}:`, error);
+          completedFiles++;
+          
+          toast({
+            title: "Video upload error",
+            description: `Failed to process video ${file.name}`,
+            variant: "destructive",
+          });
+          
+          // If this is the last file (successful or not), reset the processing state
+          if (completedFiles === files.length) {
+            console.log(`🎥 All files processed (with errors), setting processing state to false`);
+            setIsProcessingVideos(false);
+          }
+        };
+        
+        // Start reading the file
+        console.log(`🎥 Starting to read file ${index + 1} as data URL`);
+        reader.readAsDataURL(file);
+      });
+    } catch (err) {
+      console.error("🎥 ERROR in main handleVideoChange function:", err);
+      toast({
+        title: "Video upload error",
+        description: "An unexpected error occurred during video processing.",
+        variant: "destructive",
+      });
+      setIsProcessingVideos(false);
+    }
+    
+    // Reset the file input
+    if (videoInputRef.current) {
+      console.log("🎥 Resetting video input field");
+      videoInputRef.current.value = '';
+    }
+  };
+  
+  // Remove a video at the specified index
+  const removeVideo = (index: number) => {
+    const newVideos = [...uploadedVideos];
+    newVideos.splice(index, 1);
+    setUploadedVideos(newVideos);
+    form.setValue('videos', newVideos);
+  };
 
   // Check for directAdmin parameter in URL or via props
   const currentUrl = window.location.href;
@@ -285,10 +438,11 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
 
   // Form submission handler
   const onSubmit = (data: FormValues) => {
-    // Ensure we're using the latest uploaded images
+    // Ensure we're using the latest uploaded media
     const formData = {
       ...data,
-      images: uploadedImages
+      images: uploadedImages,
+      videos: uploadedVideos
     };
     
     // Check for large payloads
@@ -559,6 +713,85 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                 <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground mt-4">
                   <ImageIcon className="h-5 w-5 mr-2" />
                   <span>No images uploaded yet</span>
+                </div>
+              )}
+              
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="videos"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Property Videos (Optional)</FormLabel>
+              <FormDescription>
+                You can upload up to 3 videos of your property to showcase features.
+              </FormDescription>
+              
+              <div className="flex items-center gap-3 mb-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={uploadedVideos.length >= 3 || isProcessingVideos}
+                  onClick={() => videoInputRef.current?.click()}
+                  className="w-full"
+                >
+                  {isProcessingVideos ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing videos...
+                    </>
+                  ) : (
+                    <>
+                      Upload Videos
+                      {uploadedVideos.length > 0 && ` (${uploadedVideos.length}/3)`}
+                    </>
+                  )}
+                </Button>
+                <input
+                  type="file"
+                  ref={videoInputRef}
+                  onChange={handleVideoChange}
+                  accept="video/*"
+                  className="hidden"
+                  multiple={uploadedVideos.length < 2}
+                />
+              </div>
+              
+              {/* Video preview */}
+              {uploadedVideos.length > 0 && (
+                <ScrollArea className="h-44 w-full rounded-md border">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+                    {uploadedVideos.map((videoUrl, index) => (
+                      <div key={index} className="relative group">
+                        <div className="w-full rounded-md overflow-hidden bg-black aspect-video">
+                          <video 
+                            src={videoUrl} 
+                            controls 
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute -top-2 -right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => removeVideo(index)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              )}
+              
+              {uploadedVideos.length === 0 && (
+                <div className="flex items-center justify-center h-16 rounded-md border border-dashed text-muted-foreground">
+                  <span>No videos uploaded yet</span>
                 </div>
               )}
               
