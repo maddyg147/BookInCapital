@@ -10,9 +10,17 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
     <div className="flex-1">
       <div className="border-b border-gray-200 dark:border-gray-800 pb-3 pt-0 mt-3">
         <div className="flex justify-between items-center mb-0">
-          <h3 className="text-xl font-semibold text-gray-800 dark:text-white">
-            Entire {property.bedrooms > 1 ? 'villa' : 'apartment'} hosted by Book In Capital
-          </h3>
+          <div>
+            <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-0">
+              Entire {property.bedrooms > 1 ? 'villa' : 'apartment'} hosted by Book In Capital
+            </h3>
+            <div className="flex space-x-6 text-gray-600 dark:text-gray-300 text-sm mt-0">
+              <div>{property.maxGuests} guests</div>
+              <div>{property.bedrooms} {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}</div>
+              <div>{property.bathrooms} {property.bathrooms === 1 ? 'bathroom' : 'bathrooms'}</div>
+              {property.amenities && property.amenities.includes('Pool') && <div>Pool</div>}
+            </div>
+          </div>
           <div className="h-12 w-12 bg-gray-500 dark:bg-gray-700 rounded-full flex items-center justify-center text-white">
             {property.showLogo ? (
               <span className="text-xs font-bold">BIC</span>
@@ -22,12 +30,6 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
               </svg>
             )}
           </div>
-        </div>
-        <div className="flex space-x-6 text-gray-600 dark:text-gray-300 text-sm mt-1">
-          <div>{property.maxGuests} guests</div>
-          <div>{property.bedrooms} {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}</div>
-          <div>{property.bathrooms} {property.bathrooms === 1 ? 'bathroom' : 'bathrooms'}</div>
-          {property.amenities && property.amenities.includes('Pool') && <div>Pool</div>}
         </div>
       </div>
       
