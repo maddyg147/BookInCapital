@@ -55,7 +55,7 @@ const PropertyGallery = ({ images, videos, title }: PropertyGalleryProps) => {
   };
 
   return (
-    <div className="py-6">
+    <div className="py-4">
       <div className="grid grid-cols-1 md:property-gallery-grid gap-2 mb-6">
         {/* Main Image (Larger) */}
         <div 
