@@ -23,8 +23,16 @@ interface AdminReviewsProps {
 const AdminReviews = ({ directAdmin = false }: AdminReviewsProps) => {
   const [location] = useLocation();
   // Check URL for directAdmin parameter
-  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const urlParams = new URLSearchParams(window.location.search);
   const isDirectAdmin = directAdmin || urlParams.get('directAdmin') === 'true';
+  
+  // Log the directAdmin state for debugging
+  useEffect(() => {
+    console.log("Admin Reviews Component: directAdmin prop =", directAdmin);
+    console.log("Admin Reviews Component: URL parameter =", urlParams.get('directAdmin'));
+    console.log("Admin Reviews Component: isDirectAdmin =", isDirectAdmin);
+  }, [directAdmin, isDirectAdmin]);
+  
   const { toast } = useToast();
   const [isAddReviewOpen, setIsAddReviewOpen] = useState(false);
   const [isEditReviewOpen, setIsEditReviewOpen] = useState(false);
