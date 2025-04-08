@@ -81,8 +81,10 @@ const PropertyDetails = () => {
           <PropertyReviews propertyId={property.id} />
           <PropertyMap property={property} />
         </div>
-        <div className="md:w-80 flex-shrink-0 mb-12">
-          <BookingForm property={property} />
+        <div className="md:w-80 flex-shrink-0 mb-12 md:pt-4">
+          <div className="sticky top-24">
+            <BookingForm property={property} />
+          </div>
         </div>
       </div>
     </div>
