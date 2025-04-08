@@ -254,7 +254,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Special check for direct admin access
       if (req.query.directAdmin === 'true') {
         console.log("Using direct admin access for property update endpoint");
+        console.log("Request body:", req.body);
+        console.log("guestFavorite value in request:", req.body.guestFavorite);
+        
         const propertyData = insertPropertySchema.parse(req.body);
+        console.log("After validation - propertyData:", propertyData);
+        console.log("After validation - guestFavorite:", propertyData.guestFavorite);
+        
         const property = await storage.updateProperty(
           parseInt(req.params.id),
           propertyData

@@ -440,12 +440,18 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
 
   // Form submission handler
   const onSubmit = (data: FormValues) => {
+    // Add debug logs to verify guestFavorite is being included in form data
+    console.log("ListingForm - Form Data from form:", data);
+    console.log("ListingForm - guestFavorite value:", data.guestFavorite);
+    
     // Ensure we're using the latest uploaded media
     const formData = {
       ...data,
       images: uploadedImages,
       videos: uploadedVideos
     };
+    
+    console.log("ListingForm - Final formData being sent:", formData);
     
     // Check for large payloads
     const jsonPayload = JSON.stringify(formData);
