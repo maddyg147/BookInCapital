@@ -9,11 +9,13 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 
 interface PropertyGalleryProps {
   images: string[];
-  videos?: string[];
+  videos?: string[] | null;
   title: string;
 }
 
-const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) => {
+const PropertyGallery = ({ images, videos, title }: PropertyGalleryProps) => {
+  // Ensure videos is always an array
+  const videoArray = videos || [];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showFullGallery, setShowFullGallery] = useState(false);
   const [mediaType, setMediaType] = useState<'images' | 'videos'>('images');
@@ -26,7 +28,7 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
     ];
   }
   
-  const hasVideos = videos && videos.length > 0;
+  const hasVideos = videoArray.length > 0;
 
   const nextImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -40,12 +42,12 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
   
   const nextVideo = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videos.length);
+    setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videoArray.length);
   };
 
   const prevVideo = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videos.length) % videos.length);
+    setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videoArray.length) % videoArray.length);
   };
   
   const toggleMediaType = () => {
@@ -127,7 +129,7 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
                 </div>
               </div>
               <div className="absolute bottom-4 left-4 bg-black/70 text-white px-2 py-1 rounded-md text-sm">
-                {videos.length} video{videos.length !== 1 ? 's' : ''}
+                {videoArray.length} video{videoArray.length !== 1 ? 's' : ''}
               </div>
             </div>
           </div>
@@ -233,9 +235,9 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
               ) : (
                 // Video display
                 <div className="h-full w-full flex items-center justify-center p-4 bg-black">
-                  {videos.length > 0 ? (
+                  {videoArray.length > 0 ? (
                     <video
-                      src={videos[currentVideoIndex]}
+                      src={videoArray[currentVideoIndex]}
                       controls
                       autoPlay
                       className="max-h-[calc(90vh-150px)] max-w-[85vw]"
@@ -246,7 +248,7 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
                     </div>
                   )}
                   
-                  {videos.length > 1 && (
+                  {videoArray.length > 1 && (
                     <>
                       <button
                         onClick={prevVideo}
@@ -266,9 +268,9 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
                     </>
                   )}
                   
-                  {videos.length > 0 && (
+                  {videoArray.length > 0 && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
-                      {currentVideoIndex + 1} / {videos.length}
+                      {currentVideoIndex + 1} / {videoArray.length}
                     </div>
                   )}
                 </div>
@@ -298,9 +300,9 @@ const PropertyGallery = ({ images, videos = [], title }: PropertyGalleryProps) =
                 </div>
               )}
               
-              {mediaType === 'videos' && videos.length > 1 && (
+              {mediaType === 'videos' && videoArray.length > 1 && (
                 <div className="flex gap-2">
-                  {videos.map((video, index) => (
+                  {videoArray.map((video, index) => (
                     <button
                       key={index}
                       onClick={() => setCurrentVideoIndex(index)}

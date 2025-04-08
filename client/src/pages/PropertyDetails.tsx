@@ -67,14 +67,14 @@ const PropertyDetails = () => {
   }
 
   return (
-    <div className="container mx-auto">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <PropertyGallery 
         images={property.images} 
-        videos={property.videos} 
+        videos={property.videos || []} 
         title={property.title} 
       />
       
-      <div className="flex flex-col md:flex-row gap-8 px-4 md:px-6">
+      <div className="flex flex-col md:flex-row gap-8">
         <div className="flex-1">
           <PropertyDetailsComponent property={property} />
           <PropertyReviews propertyId={property.id} />
