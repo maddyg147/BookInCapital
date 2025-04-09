@@ -12,7 +12,7 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
         <div className="flex justify-between items-center mb-0">
           <div>
             <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-0">
-              Entire {property.bedrooms > 1 ? 'villa' : 'apartment'} hosted by Book In Capital
+              Entire {property.propertyType ? property.propertyType.charAt(0).toUpperCase() + property.propertyType.slice(1) : (property.bedrooms > 1 ? 'Villa' : 'Apartment')} hosted by Book In Capital
             </h3>
             <div className="flex space-x-6 text-gray-600 dark:text-gray-300 text-sm mt-0">
               <div>{property.maxGuests} guests</div>
@@ -43,7 +43,7 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
           <div>
             <h4 className="font-medium text-gray-800 dark:text-white">Entire home</h4>
             <p className="text-gray-500 dark:text-gray-400 text-sm">
-              You'll have the {property.bedrooms > 1 ? 'villa' : 'apartment'} to yourself.
+              You'll have the {property.propertyType ? property.propertyType.toLowerCase() : (property.bedrooms > 1 ? 'villa' : 'apartment')} to yourself.
             </p>
           </div>
         </div>

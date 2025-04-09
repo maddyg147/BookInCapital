@@ -114,7 +114,7 @@ const NewListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) 
     images: property?.images || [], // Use existing images if editing
     videos: property?.videos || [], // Use existing videos if editing
     showLogo: property?.showLogo || false, // Use existing value or default to false
-
+    propertyType: property?.propertyType || 'apartment', // Use existing value or default to apartment
   };
 
   // Initialize the form
@@ -552,6 +552,33 @@ const NewListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) 
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="propertyType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Property Type</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value || "apartment"}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a property type" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="apartment">Apartment</SelectItem>
+                  <SelectItem value="house">House</SelectItem>
+                  <SelectItem value="cabin">Cabin</SelectItem>
+                  <SelectItem value="villa">Villa</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                Select the type of property you're listing
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

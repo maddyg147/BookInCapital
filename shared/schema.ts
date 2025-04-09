@@ -41,6 +41,7 @@ export const properties = pgTable("properties", {
   reviewCount: integer("review_count").default(0),
   showLogo: boolean("show_logo").default(false),  // Field to control showing logo in profile
   guestFavorite: boolean("guest_favorite").default(false),  // Field to mark listing as guest favorite
+  propertyType: text("property_type").default("apartment"),  // Type of property: apartment, house, cabin, villa
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -60,6 +61,7 @@ export const insertPropertySchema = createInsertSchema(properties).pick({
   longitude: true,
   showLogo: true,  // Add the logo field
   guestFavorite: true,  // Add the guest favorite field
+  propertyType: true,   // Add the property type field
 });
 
 // Bookings table
