@@ -444,7 +444,21 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
       }
     },
     onSuccess: () => {
+      // Invalidate general properties list
       queryClient.invalidateQueries({ queryKey: ['/api/properties'] });
+      
+      // Force refetch of property details by invalidating all property related queries
+      queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          const queryKey = query.queryKey;
+          return Array.isArray(queryKey) && 
+                 queryKey.length > 0 && 
+                 queryKey[0].toString().includes('/api/properties');
+        }
+      });
+      
+      console.log("Cache invalidated for all property-related queries");
+      
       toast({
         title: isEditing ? "Property updated" : "Property created",
         description: isEditing 

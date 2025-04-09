@@ -13,10 +13,12 @@ const PropertyDetails = () => {
   const { id } = useParams<{ id: string }>();
   const propertyId = id ? parseInt(id) : 0;
 
-  const { data: property, isLoading, error } = useQuery<Property>({
+  const { data: property, isLoading, error, refetch } = useQuery<Property>({
     queryKey: [`/api/properties/${propertyId}`],
     enabled: !isNaN(propertyId),
-    onSuccess: (data) => {
+    staleTime: 0, // Always consider data stale to force refetching
+    gcTime: 1000, // Only cache data for 1 second (gcTime replaces cacheTime in TanStack Query v5)
+    onSuccess: (data: Property) => {
       console.log("PropertyDetails page - property data loaded:", data);
       console.log("PropertyDetails page - propertyType:", data?.propertyType);
     }

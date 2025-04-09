@@ -61,7 +61,12 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
             ) : null}
             <p className="text-gray-500 dark:text-gray-400 text-sm">Hosted by Book In Capital</p>
           </div>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">5 nights · May 12-17</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">
+            {property.propertyType 
+              ? property.propertyType.charAt(0).toUpperCase() + property.propertyType.slice(1)
+              : (property.bedrooms > 1 ? 'Villa' : 'Apartment')
+            } · {property.bedrooms} {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}
+          </p>
           <p className="mt-2">
             <span className="font-semibold text-gray-700 dark:text-white">${property.price}</span> night
           </p>
