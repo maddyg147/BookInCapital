@@ -85,6 +85,7 @@ export class DatabaseStorage implements IStorage {
   async updateProperty(id: number, insertProperty: InsertProperty): Promise<Property | undefined> {
     console.log("updateProperty - input data:", insertProperty);
     console.log("updateProperty - guestFavorite value:", insertProperty.guestFavorite);
+    console.log("updateProperty - propertyType value:", insertProperty.propertyType);
     
     const [property] = await db
       .update(properties)
@@ -94,6 +95,7 @@ export class DatabaseStorage implements IStorage {
     
     console.log("updateProperty - After DB update - response:", property);
     console.log("updateProperty - After DB update - guestFavorite:", property?.guestFavorite);
+    console.log("updateProperty - After DB update - propertyType:", property?.propertyType);
     
     return property || undefined;
   }

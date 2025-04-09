@@ -16,6 +16,10 @@ const PropertyDetails = () => {
   const { data: property, isLoading, error } = useQuery<Property>({
     queryKey: [`/api/properties/${propertyId}`],
     enabled: !isNaN(propertyId),
+    onSuccess: (data) => {
+      console.log("PropertyDetails page - property data loaded:", data);
+      console.log("PropertyDetails page - propertyType:", data?.propertyType);
+    }
   });
 
   // Handle invalid property ID

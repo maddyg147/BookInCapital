@@ -6,6 +6,8 @@ interface PropertyDetailsProps {
 }
 
 const PropertyDetails = ({ property }: PropertyDetailsProps) => {
+  console.log("PropertyDetails - received property:", property);
+  console.log("PropertyDetails - propertyType:", property?.propertyType);
   return (
     <div className="flex-1">
       <div className="border-b border-gray-200 dark:border-gray-800 pb-3 pt-0 mt-3">
