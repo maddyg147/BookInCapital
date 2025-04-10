@@ -184,10 +184,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
-                    className={cn(
-                      "w-full flex justify-between p-0 h-auto font-normal",
-                      dateSelectionMode === 'checkIn' && "ring-2 ring-primary"
-                    )}
+                    className="w-full flex justify-between p-0 h-auto font-normal"
                     onClick={() => setDateSelectionMode('checkIn')}
                   >
                     <div>
@@ -265,10 +262,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                   <Button
                     variant="ghost"
                     aria-label="CHECKOUT"
-                    className={cn(
-                      "w-full flex justify-between p-0 h-auto font-normal",
-                      dateSelectionMode === 'checkOut' && "ring-2 ring-primary"
-                    )}
+                    className="w-full flex justify-between p-0 h-auto font-normal"
                     onClick={() => {
                       if (checkIn) {
                         setDateSelectionMode('checkOut');
