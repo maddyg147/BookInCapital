@@ -101,8 +101,8 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         >
           <Search className="h-4 w-4 text-gray-800 dark:text-gray-200 mr-3" />
           <div className="flex flex-col items-start">
-            <span className="text-sm font-medium">Where to?</span>
-            <div className="flex flex-wrap text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-sm font-medium text-black dark:text-white">Where to?</span>
+            <div className="flex flex-wrap text-xs text-black dark:text-white">
               <span>{location === 'Anywhere' ? 'Anywhere' : location}</span>
               <span className="mx-1">·</span>
               <span>{getDateRangeText()}</span>
@@ -177,10 +177,10 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
       <div className="flex items-center h-12 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
         <div className="relative">
           <button 
-            className="h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors truncate max-w-[120px]"
+            className="h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors truncate max-w-[120px] focus:outline-none"
             onClick={() => setShowQuickLocations(!showQuickLocations)}
           >
-            {location}
+            <span className="text-black dark:text-white">{location}</span>
           </button>
           
           {/* Quick Locations Dropdown */}
@@ -239,16 +239,16 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         </div>
         
         <button 
-          className="h-full px-4 font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors whitespace-nowrap"
+          className="h-full px-4 font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors whitespace-nowrap focus:outline-none"
           onClick={() => openSearchModal('dates')}
         >
-          {getDateRangeText()}
+          <span className="text-black dark:text-white">{getDateRangeText()}</span>
         </button>
         <button 
-          className="h-full pl-4 pr-2 rounded-r-full flex items-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+          className="h-full pl-4 pr-2 rounded-r-full flex items-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus:outline-none"
           onClick={() => openSearchModal('guests')}
         >
-          <span className="text-sm text-gray-500 dark:text-gray-400 font-normal whitespace-nowrap">
+          <span className="text-sm text-black dark:text-white font-normal whitespace-nowrap">
             {getGuestsText()}
           </span>
           <div 
