@@ -77,10 +77,10 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
       
       <div className="py-4 border-b border-gray-200 dark:border-gray-800">
         <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-3">About this space</h3>
-        <p className="text-gray-600 dark:text-gray-300 mb-4">
+        <p className="text-gray-800 dark:text-white mb-4">
           {property.description}
         </p>
-        <p className="text-gray-600 dark:text-gray-300">
+        <p className="text-gray-800 dark:text-white">
           Located in {property.location}, this property offers convenient access to local attractions.
         </p>
       </div>
