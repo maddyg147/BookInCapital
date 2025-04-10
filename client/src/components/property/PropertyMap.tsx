@@ -118,7 +118,7 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
     <div className="mt-8 border-t border-gray-200 dark:border-gray-800 pt-8">
       <h2 className="text-2xl font-semibold mb-4">
         <div className="flex items-center">
-          <MapPin className="h-5 w-5 text-primary mr-2" />
+          <MapPin className="h-5 w-5 text-primary dark:text-white mr-2" />
           <span>Where you'll be</span>
         </div>
       </h2>
@@ -152,9 +152,9 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.location)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm font-medium text-primary hover:underline flex items-center"
+          className="text-sm font-medium text-primary dark:text-blue-400 hover:underline flex items-center"
         >
-          <MapPin className="h-4 w-4 mr-1" />
+          <MapPin className="h-4 w-4 mr-1 text-primary dark:text-blue-400" />
           <span>Show on Google Maps</span>
         </a>
       </div>
