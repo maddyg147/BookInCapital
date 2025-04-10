@@ -128,9 +128,9 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
                   type="text"
                   placeholder="Where do you want to go?"
                   value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
                   className="w-full pl-11 pr-4 py-3 text-base border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF385C] dark:bg-gray-700 dark:text-white"
-                  onKeyDown={(e) => {
+                  onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
                     if (e.key === 'Enter' && searchInput) {
                       setLocation(searchInput);
                       setShowQuickLocations(false);
@@ -202,9 +202,9 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
                     type="text"
                     placeholder="Search location..."
                     value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-[#FF385C] dark:bg-gray-700 dark:text-white"
-                    onKeyDown={(e) => {
+                    onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
                       if (e.key === 'Enter' && searchInput) {
                         setLocation(searchInput);
                         setShowQuickLocations(false);
