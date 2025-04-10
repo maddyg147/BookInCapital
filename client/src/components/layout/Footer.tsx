@@ -8,40 +8,40 @@ const Footer = () => {
           <div>
             <h3 className="font-bold text-gray-900 dark:text-white mb-4">Support</h3>
             <ul className="space-y-3">
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Help Center</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Safety information</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Cancellation options</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Report a concern</a></Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Help Center</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Safety information</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Cancellation options</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Report a concern</Link></li>
             </ul>
           </div>
           
           <div>
             <h3 className="font-bold text-gray-900 dark:text-white mb-4">Community</h3>
             <ul className="space-y-3">
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">About us</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Newsroom</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Careers</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Book In Capital Magazine</a></Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">About us</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Newsroom</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Careers</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Book In Capital Magazine</Link></li>
             </ul>
           </div>
           
           <div>
             <h3 className="font-bold text-gray-900 dark:text-white mb-4">Booking</h3>
             <ul className="space-y-3">
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Travel credit</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Gift cards</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Book In Capital for work</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Refer a friend</a></Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Travel credit</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Gift cards</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Book In Capital for work</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Refer a friend</Link></li>
             </ul>
           </div>
           
           <div>
             <h3 className="font-bold text-gray-900 dark:text-white mb-4">Legal</h3>
             <ul className="space-y-3">
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Privacy Policy</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Terms of Service</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Cookie Policy</a></Link></li>
-              <li><Link href="#"><a className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Copyright</a></Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Privacy Policy</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Terms of Service</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Cookie Policy</Link></li>
+              <li><Link href="#" className="text-gray-600 dark:text-gray-300 hover:underline text-sm">Copyright</Link></li>
             </ul>
           </div>
         </div>

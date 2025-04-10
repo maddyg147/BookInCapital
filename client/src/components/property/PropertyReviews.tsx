@@ -64,7 +64,7 @@ const PropertyReviews = ({ propertyId }: PropertyReviewsProps) => {
   const displayedReviews = reviews.slice(0, visibleReviews);
 
   return (
-    <div className="mt-8 border-t border-gray-200 dark:border-gray-800 pt-8">
+    <div className="mt-0 border-t border-gray-200 dark:border-gray-800 pt-6">
       <h2 className="text-2xl font-semibold mb-4">
         <div className="flex items-center">
           <Star className="h-5 w-5 fill-primary text-primary mr-2" />
