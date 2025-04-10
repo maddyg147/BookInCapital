@@ -87,4 +87,12 @@
   .content-wrapper {
     @apply max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8;
   }
+  
+  /* Fix for tap highlight in search bar */
+  .search-button {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    @apply focus:outline-none focus:ring-0 active:outline-none;
+  }
 }
