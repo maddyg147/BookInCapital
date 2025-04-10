@@ -376,7 +376,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
         
         {/* Book Button */}
         <Button 
-          className="w-full bg-primary hover:bg-primary/90 text-white py-3 px-4 rounded-lg transition mb-4"
+          className="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg transition mb-4"
           onClick={handleBooking}
           disabled={isPending}
         >
@@ -494,7 +494,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending} className="bg-red-600 hover:bg-red-700 text-white">
                   {isPending ? "Booking..." : "Complete Booking"}
                 </Button>
               </DialogFooter>
@@ -571,7 +571,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
               </div>
               
               <DialogFooter>
-                <Button onClick={() => setBookingSuccess(false)}>
+                <Button onClick={() => setBookingSuccess(false)} className="bg-red-600 hover:bg-red-700 text-white">
                   Close
                 </Button>
               </DialogFooter>
