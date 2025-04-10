@@ -2,16 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearch } from '@/context/SearchContext';
 import { format } from 'date-fns';
 import { Search, MapPin } from 'lucide-react';
-
-// iOS specific style fix
-const iosButtonFix = {
-  WebkitTapHighlightColor: 'rgba(0,0,0,0)',
-  WebkitTouchCallout: 'none',
-  WebkitUserSelect: 'none',
-  userSelect: 'none',
-  outline: 'none',
-  transform: 'translateZ(0)'  // Hardware acceleration
-};
+import { NoHighlightButton } from '@/components/ui/NoHighlightButton';
 
 interface SearchBarProps {
   mobile?: boolean;
@@ -190,16 +181,15 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
     <div className="relative">
       <div className="flex items-center h-12 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
         <div className="relative">
-          <button 
-            className="search-button h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors truncate max-w-[120px] text-black dark:text-white"
+          <NoHighlightButton 
+            className="h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors truncate max-w-[120px] text-black dark:text-white"
             onClick={(e) => {
               e.preventDefault();
               setShowQuickLocations(!showQuickLocations);
             }}
-            style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             {location}
-          </button>
+          </NoHighlightButton>
           
           {/* Quick Locations Dropdown */}
           {showQuickLocations && (
