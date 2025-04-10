@@ -86,8 +86,8 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
       </div>
       
       <div className="py-4 border-b border-gray-200 dark:border-gray-800">
-        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-3">What this place offers</h3>
-        <div className="grid grid-cols-2 gap-4">
+        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">What this place offers</h3>
+        <div className="grid grid-cols-2 gap-3">
           {property.amenities && property.amenities.map((amenity, index) => (
             <div key={index} className="flex items-center space-x-4">
               <div className="p-1">

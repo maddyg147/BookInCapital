@@ -20,8 +20,7 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
   };
 
   return (
-    <Link href={`/property/${property.id}`}>
-      <a className={cn("rounded-xl overflow-hidden hover:shadow-lg transition-shadow block", className)}>
+    <Link href={`/property/${property.id}`} className={cn("rounded-xl overflow-hidden hover:shadow-lg transition-shadow block", className)}>
         <div className="relative">
           {/* Property Image */}
           <div className="aspect-[3/2] bg-gray-200 dark:bg-gray-800 overflow-hidden">
@@ -71,7 +70,6 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
             <span className="font-semibold text-gray-700 dark:text-white">${property.price}</span> night
           </p>
         </div>
-      </a>
     </Link>
   );
 };
