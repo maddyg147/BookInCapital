@@ -46,9 +46,10 @@ const BookingForm = ({ property }: BookingFormProps) => {
   const { toast } = useToast();
 
   const nightsCount = checkIn && checkOut ? differenceInDays(checkOut, checkIn) : 0;
-  const cleaningFee = 75;
-  const serviceFee = Math.round(property.price * nightsCount * 0.12);
-  const totalBeforeTaxes = property.price * nightsCount + cleaningFee + serviceFee;
+  const basePrice = property.price * nightsCount;
+  const gstRate = 0.17; // 17% GST
+  const gstAmount = Math.round(basePrice * gstRate);
+  const totalPrice = basePrice + gstAmount;
   
   // Guest info form setup
   const form = useForm<GuestInfoFormValues>({
@@ -94,7 +95,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
           checkIn: format(checkIn, 'yyyy-MM-dd'),
           checkOut: format(checkOut, 'yyyy-MM-dd'),
           guests,
-          totalPrice: totalBeforeTaxes,
+          totalPrice: totalPrice,
           contactInfo: {
             name: guestInfo.name,
             email: guestInfo.email,
@@ -119,7 +120,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
         checkIn: format(checkIn!, 'MMM dd, yyyy'),
         checkOut: format(checkOut!, 'MMM dd, yyyy'),
         guests,
-        totalPrice: totalBeforeTaxes,
+        totalPrice: totalPrice,
         bookingId: data.id || Math.floor(Math.random() * 1000000), // In case real ID isn't returned
         confirmationNumber: `BIC${Math.floor(Math.random() * 1000000)}`,
         guestInfo: variables
@@ -398,19 +399,15 @@ const BookingForm = ({ property }: BookingFormProps) => {
             <span className="text-gray-600 dark:text-gray-300 underline">
               ${property.price} x {nightsCount} nights
             </span>
-            <span className="text-gray-600 dark:text-gray-300">${property.price * nightsCount}</span>
+            <span className="text-gray-600 dark:text-gray-300">${basePrice}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600 dark:text-gray-300 underline">Cleaning fee</span>
-            <span className="text-gray-600 dark:text-gray-300">${cleaningFee}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-gray-600 dark:text-gray-300 underline">Service fee</span>
-            <span className="text-gray-600 dark:text-gray-300">${serviceFee}</span>
+            <span className="text-gray-600 dark:text-gray-300 underline">GST (17%)</span>
+            <span className="text-gray-600 dark:text-gray-300">${gstAmount}</span>
           </div>
           <div className="flex justify-between pt-4 border-t border-gray-200 dark:border-gray-700 font-semibold">
-            <span className="text-gray-800 dark:text-white">Total before taxes</span>
-            <span className="text-gray-800 dark:text-white">${totalBeforeTaxes}</span>
+            <span className="text-gray-800 dark:text-white">Total price</span>
+            <span className="text-gray-800 dark:text-white">${totalPrice}</span>
           </div>
         </div>
       </div>
