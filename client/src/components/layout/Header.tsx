@@ -48,10 +48,8 @@ const Header = () => {
           <div className="flex-shrink-0">
             <Link href="/">
               <div className="flex items-center cursor-pointer">
-                <svg className="h-9 w-auto text-[#FF385C]" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-                  <path d="M16 1c2.008 0 3.463.963 4.751 3.269l.533 1.025c1.954 3.83 6.114 12.54 7.1 14.836l.145.353c.667 1.591.91 2.472.96 3.396l.01.415.001.228c0 4.062-2.877 6.478-6.357 6.478-2.224 0-4.556-1.258-6.709-3.386l-.257-.26-.172-.179h-.011l-.176.185c-2.044 2.1-4.267 3.42-6.414 3.62l-.28.019-.267.006C5.377 31 2.5 28.584 2.5 24.522l.005-.469c.026-.928.23-1.768.83-3.244l.216-.524c.966-2.298 6.083-12.989 7.707-16.034C12.537 1.963 13.992 1 16 1zm0 2c-1.239 0-2.053.539-2.987 2.21l-.523 1.008c-1.926 3.776-6.06 12.43-7.031 14.692l-.345.836c-.427 1.071-.573 1.655-.605 2.24l-.009.33v.206c0 2.329 1.607 3.9 3.543 3.9 1.4 0 3.323-.957 5.155-2.83l.644-.647.743.776c2.001 2.091 3.944 2.7 5.377 2.7 1.879 0 3.5-1.526 3.5-3.9 0-.48-.142-1.085-.493-1.958l-.127-.297c-.932-2.126-5.063-10.741-6.13-12.773l-.617-1.256c-.917-1.677-1.732-2.214-2.971-2.214z" />
-                </svg>
-                <span className="ml-2 text-[#FF385C] text-xl font-bold hidden sm:inline">Book In Capital</span>
+                <img src="/images/logo.png" alt="Book In Capital Logo" className="h-12 w-auto" />
+                <span className="ml-2 text-xl font-bold hidden sm:inline" style={{ color: "#e5c100" }}>Book In Capital</span>
               </div>
             </Link>
           </div>
@@ -70,8 +68,8 @@ const Header = () => {
               onClick={() => navigate("/admin?directAdmin=true")}
               className="rounded-full font-semibold text-sm border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800 flex items-center gap-1.5"
             >
-              <ShieldCheck className="h-4 w-4 text-[#FF385C]" />
-              <span className="text-[#FF385C]">Admin</span> Access
+              <ShieldCheck className="h-4 w-4" style={{ color: "#e5c100" }} />
+              <span style={{ color: "#e5c100" }}>Admin</span> Access
             </Button>
             
             {/* Dark mode toggle */}
@@ -109,7 +107,7 @@ const Header = () => {
                       <>
                         <DropdownMenuSeparator />
                         <DropdownMenuLabel className="flex items-center gap-2">
-                          <ShieldCheck className="h-4 w-4 text-[#FF385C]" />
+                          <ShieldCheck className="h-4 w-4" style={{ color: "#e5c100" }} />
                           Admin
                         </DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => navigate("/admin?directAdmin=true")}>
