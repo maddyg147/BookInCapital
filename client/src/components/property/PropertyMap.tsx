@@ -143,7 +143,7 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
         </div>
       </div>
       
-      <div className="mt-6 py-4 flex items-center justify-between border-t border-gray-200 dark:border-gray-700">
+      <div className="mt-2 flex items-center justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">
           The area of this property is near {property.location.split(',')[0]}
         </p>
