@@ -3,6 +3,16 @@ import { useSearch } from '@/context/SearchContext';
 import { format } from 'date-fns';
 import { Search, MapPin } from 'lucide-react';
 
+// iOS specific style fix
+const iosButtonFix = {
+  WebkitTapHighlightColor: 'rgba(0,0,0,0)',
+  WebkitTouchCallout: 'none',
+  WebkitUserSelect: 'none',
+  userSelect: 'none',
+  outline: 'none',
+  transform: 'translateZ(0)'  // Hardware acceleration
+};
+
 interface SearchBarProps {
   mobile?: boolean;
 }

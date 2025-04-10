@@ -11,12 +11,28 @@
     @apply font-sans antialiased bg-white dark:bg-gray-900 text-foreground;
   }
 
-  /* Completely disable tap highlight for all buttons */
-  button {
+  /* Completely disable tap highlight for all elements */
+  html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, 
+  abbr, acronym, address, big, cite, code, del, dfn, em, img, ins, kbd, q, s, samp, small, strike, 
+  strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, 
+  table, caption, tbody, tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, 
+  figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary, time, mark, audio, 
+  video, button, input, select, textarea {
+    -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
     -webkit-tap-highlight-color: transparent !important;
     -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
     user-select: none !important;
     outline: none !important;
+    cursor: pointer !important;
+  }
+  
+  /* iOS specific workaround for tap highlight in safari */
+  @media not all and (pointer: fine) {
+    a:active, button:active, [role="button"]:active, .search-button:active {
+      background-color: transparent !important;
+      color: inherit !important;
+    }
   }
 }
 
@@ -98,9 +114,19 @@
   
   /* Fix for tap highlight in search bar */
   .search-button {
-    -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    user-select: none;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none !important;
+    user-select: none !important;
     @apply focus:outline-none focus:ring-0 active:outline-none;
+  }
+  
+  /* iOS-specific fix for tap highlight in Safari */
+  @supports (-webkit-touch-callout: none) {
+    .search-button, button, a, [role="button"] {
+      -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      touch-action: manipulation !important;
+    }
   }
 }
