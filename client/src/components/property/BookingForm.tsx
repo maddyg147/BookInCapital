@@ -177,9 +177,9 @@ const BookingForm = ({ property }: BookingFormProps) => {
         </div>
         
         {/* Date Picker */}
-        <div className="rounded-lg overflow-hidden mb-4 bg-gray-50 dark:bg-gray-800">
+        <div className="border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden mb-4">
           <div className="flex">
-            <div className="w-1/2 p-3">
+            <div className="w-1/2 p-3 border-r border-gray-300 dark:border-gray-700">
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -351,7 +351,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
               </Popover>
             </div>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-gray-800">
+          <div className="border-t border-gray-300 dark:border-gray-700 p-3">
             <label className="block text-xs font-medium text-gray-500 dark:text-gray-300 mb-1">GUESTS</label>
             <div className="flex items-center justify-between" data-testid="guest-select">
               <div className="text-sm font-medium">
