@@ -97,7 +97,11 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
       <div className="relative">
         <button 
           className="search-button w-full flex items-center rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-sm hover:shadow-md transition"
-          onClick={() => setShowQuickLocations(!showQuickLocations)}
+          onClick={(e) => {
+            e.preventDefault();
+            setShowQuickLocations(!showQuickLocations);
+          }}
+          style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <Search className="h-4 w-4 text-gray-800 dark:text-gray-200 mr-3" />
           <div className="flex flex-col items-start">
@@ -178,7 +182,11 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         <div className="relative">
           <button 
             className="search-button h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors truncate max-w-[120px] text-black dark:text-white"
-            onClick={() => setShowQuickLocations(!showQuickLocations)}
+            onClick={(e) => {
+              e.preventDefault();
+              setShowQuickLocations(!showQuickLocations);
+            }}
+            style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             {location}
           </button>
@@ -240,13 +248,21 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         
         <button 
           className="search-button h-full px-4 font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors whitespace-nowrap text-black dark:text-white"
-          onClick={() => openSearchModal('dates')}
+          onClick={(e) => {
+            e.preventDefault();
+            openSearchModal('dates');
+          }}
+          style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           {getDateRangeText()}
         </button>
         <button 
           className="search-button h-full pl-4 pr-2 rounded-r-full flex items-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-black dark:text-white"
-          onClick={() => openSearchModal('guests')}
+          onClick={(e) => {
+            e.preventDefault();
+            openSearchModal('guests');
+          }}
+          style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <span className="text-sm font-normal whitespace-nowrap">
             {getGuestsText()}
