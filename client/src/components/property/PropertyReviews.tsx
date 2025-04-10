@@ -100,7 +100,7 @@ const PropertyReviews = ({ propertyId }: PropertyReviewsProps) => {
               ))}
             </div>
             
-            <p className="text-gray-700 dark:text-gray-300">{review.comment}</p>
+            <p className="text-gray-800 dark:text-white">{review.comment}</p>
           </div>
         ))}
       </div>
