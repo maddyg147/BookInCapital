@@ -71,11 +71,12 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
       // Create map
       if (!map) {
         // Initialize map if it doesn't already exist
-        const mapContainer = document.getElementById('mapContainer');
+        const mapContainerId = `mapContainer-${property.id}`;
+        const mapContainer = document.getElementById(mapContainerId);
         if (mapContainer) {
           // Clear previous map if it exists
           mapContainer.innerHTML = '';
-          const newMap = L.map(mapContainer).setView(center, 13);
+          const newMap = L.map(mapContainerId).setView(center, 13);
           
           // Add tile layer
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -104,7 +105,7 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
         setMap(null);
       }
     };
-  }, [property, map]);
+  }, [property.id, property.location, property.latitude, property.longitude, map]);
   
   // Get an image of the area from Unsplash based on the location
   const getLocationImage = () => {
@@ -127,7 +128,7 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
       
       <div className="w-full h-[400px] rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-700 relative">
         {/* Map container for Leaflet */}
-        <div id="mapContainer" className="w-full h-full z-10"></div>
+        <div id={`mapContainer-${property.id}`} className="w-full h-full z-10"></div>
         
         {/* Semi-transparent overlay */}
         <div className="absolute inset-0 pointer-events-none">
