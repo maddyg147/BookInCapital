@@ -18,7 +18,7 @@ import {
   categories,
   reviews
 } from "@shared/schema";
-import { sendBookingConfirmation } from "./services/emailService";
+import { sendBookingConfirmation, sendAdminBookingNotification } from "./services/emailService";
 
 const MemoryStoreInstance = MemoryStore(session);
 
@@ -378,7 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Get property info for email
         const property = await storage.getProperty(booking.propertyId);
         if (property && booking.contactInfo) {
-          // Send confirmation email and wait for the result
+          // Send confirmation email to guest
           const emailResult = await sendBookingConfirmation(booking, property, booking.contactInfo);
           
           console.log("\n\n======================================================");
@@ -387,6 +387,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (emailResult.previewUrl) {
             console.log("\n📧 EMAIL PREVIEW URL: " + emailResult.previewUrl);
             console.log("\nCOPY THIS URL TO VIEW THE EMAIL IN YOUR BROWSER 👆");
+            console.log("======================================================\n\n");
+          }
+          
+          // Send notification email to admin
+          const adminEmail = process.env.ADMIN_EMAIL || 'admin@bookincapital.com';
+          const adminNotificationResult = await sendAdminBookingNotification(
+            booking, 
+            property, 
+            booking.contactInfo,
+            adminEmail
+          );
+          
+          console.log("\n\n======================================================");
+          console.log("ADMIN NOTIFICATION EMAIL SENT:", adminNotificationResult.success ? "SUCCESS" : "FAILED");
+          
+          if (adminNotificationResult.previewUrl) {
+            console.log("\n📧 ADMIN EMAIL PREVIEW URL: " + adminNotificationResult.previewUrl);
+            console.log("\nCOPY THIS URL TO VIEW THE ADMIN EMAIL IN YOUR BROWSER 👆");
             console.log("======================================================\n\n");
           }
         }
@@ -409,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get property info for email
       const property = await storage.getProperty(booking.propertyId);
       if (property && booking.contactInfo) {
-        // Send confirmation email and wait for the result
+        // Send confirmation email to guest
         const emailResult = await sendBookingConfirmation(booking, property, booking.contactInfo);
         
         console.log("\n\n======================================================");
@@ -418,6 +436,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (emailResult.previewUrl) {
           console.log("\n📧 EMAIL PREVIEW URL: " + emailResult.previewUrl);
           console.log("\nCOPY THIS URL TO VIEW THE EMAIL IN YOUR BROWSER 👆");
+          console.log("======================================================\n\n");
+        }
+        
+        // Send notification email to admin
+        const adminEmail = process.env.ADMIN_EMAIL || 'admin@bookincapital.com';
+        const adminNotificationResult = await sendAdminBookingNotification(
+          booking, 
+          property, 
+          booking.contactInfo,
+          adminEmail
+        );
+        
+        console.log("\n\n======================================================");
+        console.log("ADMIN NOTIFICATION EMAIL SENT:", adminNotificationResult.success ? "SUCCESS" : "FAILED");
+        
+        if (adminNotificationResult.previewUrl) {
+          console.log("\n📧 ADMIN EMAIL PREVIEW URL: " + adminNotificationResult.previewUrl);
+          console.log("\nCOPY THIS URL TO VIEW THE ADMIN EMAIL IN YOUR BROWSER 👆");
           console.log("======================================================\n\n");
         }
       }
