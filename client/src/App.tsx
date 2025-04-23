@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { SearchProvider } from "./context/SearchContext";
+import { CurrencyProvider } from "./context/CurrencyContext";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -66,32 +67,34 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <SearchProvider>
-            <div className="flex flex-col min-h-screen">
-              <Header />
-              <main className="flex-grow">
-                <Switch>
-                  <Route path="/" component={Home} />
-                  <Route path="/property/:id" component={PropertyDetails} />
-                  <Route path="/admin">
-                    {(params) => <ProtectedAdminRoute component={Admin} params={params} />}
-                  </Route>
-                  <Route path="/admin/listings">
-                    {(params) => <ProtectedAdminRoute component={AdminListings} params={params} />}
-                  </Route>
-                  <Route path="/admin/bookings">
-                    {(params) => <ProtectedAdminRoute component={AdminBookings} params={params} />}
-                  </Route>
-                  <Route path="/admin/reviews">
-                    {(params) => <ProtectedAdminRoute component={AdminReviews} params={params} />}
-                  </Route>
-                  <Route component={NotFound} />
-                </Switch>
-              </main>
-              <Footer />
-              <AuthModal />
-              <SearchModal />
-              <Toaster />
-            </div>
+            <CurrencyProvider>
+              <div className="flex flex-col min-h-screen">
+                <Header />
+                <main className="flex-grow">
+                  <Switch>
+                    <Route path="/" component={Home} />
+                    <Route path="/property/:id" component={PropertyDetails} />
+                    <Route path="/admin">
+                      {(params) => <ProtectedAdminRoute component={Admin} params={params} />}
+                    </Route>
+                    <Route path="/admin/listings">
+                      {(params) => <ProtectedAdminRoute component={AdminListings} params={params} />}
+                    </Route>
+                    <Route path="/admin/bookings">
+                      {(params) => <ProtectedAdminRoute component={AdminBookings} params={params} />}
+                    </Route>
+                    <Route path="/admin/reviews">
+                      {(params) => <ProtectedAdminRoute component={AdminReviews} params={params} />}
+                    </Route>
+                    <Route component={NotFound} />
+                  </Switch>
+                </main>
+                <Footer />
+                <AuthModal />
+                <SearchModal />
+                <Toaster />
+              </div>
+            </CurrencyProvider>
           </SearchProvider>
         </AuthProvider>
       </ThemeProvider>

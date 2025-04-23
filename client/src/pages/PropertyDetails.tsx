@@ -8,6 +8,7 @@ import PropertyMap from '@/components/property/PropertyMap';
 import BookingForm from '@/components/property/BookingForm';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle } from 'lucide-react';
+import { CurrencySwitcher } from '@/components/ui/CurrencySwitcher';
 
 const PropertyDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -74,7 +75,12 @@ const PropertyDetails = () => {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold mt-4 mb-2">{property.title}</h1>
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold mt-4 mb-2">{property.title}</h1>
+        <div className="mt-4 mb-2">
+          <CurrencySwitcher />
+        </div>
+      </div>
       <PropertyGallery 
         images={property.images} 
         videos={property.videos || []} 

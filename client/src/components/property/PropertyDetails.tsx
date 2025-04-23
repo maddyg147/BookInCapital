@@ -1,5 +1,6 @@
 import { Property } from '@shared/schema';
 import { Home, CheckCircle, Clock } from 'lucide-react';
+import { useCurrency } from '@/context/CurrencyContext';
 
 interface PropertyDetailsProps {
   property: Property;
@@ -8,6 +9,8 @@ interface PropertyDetailsProps {
 const PropertyDetails = ({ property }: PropertyDetailsProps) => {
   console.log("PropertyDetails - received property:", property);
   console.log("PropertyDetails - propertyType:", property?.propertyType);
+  const { formatPrice } = useCurrency();
+  
   return (
     <div className="flex-1">
       <div className="border-b border-gray-200 dark:border-gray-800 pb-3 pt-0 mt-3">

@@ -15,9 +15,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Property } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/context/AuthContext';
+import { useCurrency } from '@/context/CurrencyContext';
 import { cn } from '@/lib/utils';
 import { CalendarIcon, Check, Calendar as CalendarIcon2, Mail, Phone, MapPin, Plus, Minus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { CurrencySwitcher } from '@/components/ui/CurrencySwitcher';
 
 // Form schema for guest information
 const guestInfoSchema = z.object({
@@ -43,6 +45,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
   const [bookingDetails, setBookingDetails] = useState<any>(null);
   const [dateSelectionMode, setDateSelectionMode] = useState<'checkIn' | 'checkOut'>('checkIn');
   const { isAuthenticated, setShowAuthModal } = useAuth();
+  const { formatPrice, convertPrice } = useCurrency();
   const { toast } = useToast();
 
   const nightsCount = checkIn && checkOut ? differenceInDays(checkOut, checkIn) : 0;
@@ -171,9 +174,12 @@ const BookingForm = ({ property }: BookingFormProps) => {
   return (
     <div className="w-full">
       <div className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 bg-white dark:bg-gray-800 shadow-lg mt-0">
-        <div className="mb-3">
-          <span className="text-xl font-semibold text-gray-800 dark:text-white">${property.price}</span>
-          <span className="text-gray-600 dark:text-gray-300"> night</span>
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <span className="text-xl font-semibold text-gray-800 dark:text-white">{formatPrice(property.price)}</span>
+            <span className="text-gray-600 dark:text-gray-300"> night</span>
+          </div>
+          <CurrencySwitcher className="ml-3" />
         </div>
         
         {/* Date Picker */}
@@ -391,17 +397,17 @@ const BookingForm = ({ property }: BookingFormProps) => {
         <div className="space-y-3">
           <div className="flex justify-between">
             <span className="text-gray-600 dark:text-gray-300 underline">
-              ${property.price} x {nightsCount} nights
+              {formatPrice(property.price)} x {nightsCount} nights
             </span>
-            <span className="text-gray-600 dark:text-gray-300">${basePrice}</span>
+            <span className="text-gray-600 dark:text-gray-300">{formatPrice(basePrice)}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600 dark:text-gray-300 underline">GST (17%)</span>
-            <span className="text-gray-600 dark:text-gray-300">${gstAmount}</span>
+            <span className="text-gray-600 dark:text-gray-300">{formatPrice(gstAmount)}</span>
           </div>
           <div className="flex justify-between pt-4 border-t border-gray-200 dark:border-gray-700 font-semibold">
             <span className="text-gray-800 dark:text-white">Total price</span>
-            <span className="text-gray-800 dark:text-white">${totalPrice}</span>
+            <span className="text-gray-800 dark:text-white">{formatPrice(totalPrice)}</span>
           </div>
         </div>
       </div>
@@ -546,7 +552,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                     </div>
                     <div className="flex justify-between">
                       <span>Total Amount:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">${bookingDetails.totalPrice}</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{formatPrice(bookingDetails.totalPrice)}</span>
                     </div>
                   </div>
                 </div>
