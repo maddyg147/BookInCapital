@@ -70,11 +70,41 @@ const AdminListings = () => {
       });
     },
     onError: (error) => {
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to delete property',
-        variant: 'destructive',
-      });
+      if (error instanceof Error && error.message.includes('401')) {
+        // If it's an auth error and we're in direct admin mode, try again with directAdmin explicitly set
+        if (directAccess) {
+          const url = `/api/properties/${id}?directAdmin=true`;
+          apiRequest('DELETE', url, undefined)
+            .then(() => {
+              queryClient.invalidateQueries({ 
+                queryKey: ['/api/properties', true]
+              });
+              toast({
+                title: 'Property deleted',
+                description: 'The property has been successfully removed.',
+              });
+            })
+            .catch((err) => {
+              toast({
+                title: 'Error',
+                description: err instanceof Error ? err.message : 'Failed to delete property',
+                variant: 'destructive',
+              });
+            });
+        } else {
+          toast({
+            title: 'Authentication Required',
+            description: 'Please login as an admin to perform this action',
+            variant: 'destructive',
+          });
+        }
+      } else {
+        toast({
+          title: 'Error',
+          description: error instanceof Error ? error.message : 'Failed to delete property',
+          variant: 'destructive',
+        });
+      }
     }
   });
 
