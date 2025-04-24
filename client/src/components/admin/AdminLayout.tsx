@@ -60,7 +60,12 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
               <div className="flex-1 flex flex-col overflow-y-auto">
                 <nav className="flex-1 px-2 py-4 space-y-1">
                   {navigation.map((item) => {
-                    const isActive = location.startsWith(item.href);
+                    // More specific matching to avoid highlighting multiple items
+                    const isActive = 
+                      // Exact match for dashboard
+                      (item.href === '/admin' && (location === '/admin' || location === '/admin/')) || 
+                      // For other pages, check if it's the current section
+                      (item.href !== '/admin' && location.startsWith(item.href));
                     return (
                       <Link key={item.name} href={getHref(item.href)}>
                         <div
