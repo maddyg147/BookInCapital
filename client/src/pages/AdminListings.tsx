@@ -52,11 +52,11 @@ const AdminListings = () => {
   });
 
   const { mutate: deleteProperty, isPending: isDeleting } = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (propertyId: number) => {
       // Add directAdmin to the URL if in direct access mode
       const url = directAccess ? 
-        `/api/properties/${id}?directAdmin=true` : 
-        `/api/properties/${id}`;
+        `/api/properties/${propertyId}?directAdmin=true` : 
+        `/api/properties/${propertyId}`;
       return apiRequest('DELETE', url, undefined);
     },
     onSuccess: () => {
@@ -69,11 +69,14 @@ const AdminListings = () => {
         description: 'The property has been successfully removed.',
       });
     },
-    onError: (error) => {
+    onError: (error, variables) => {
+      // The variables contain the propertyId that was passed to mutate
+      const propertyId = variables;
+      
       if (error instanceof Error && error.message.includes('401')) {
         // If it's an auth error and we're in direct admin mode, try again with directAdmin explicitly set
         if (directAccess) {
-          const url = `/api/properties/${id}?directAdmin=true`;
+          const url = `/api/properties/${propertyId}?directAdmin=true`;
           apiRequest('DELETE', url, undefined)
             .then(() => {
               queryClient.invalidateQueries({ 

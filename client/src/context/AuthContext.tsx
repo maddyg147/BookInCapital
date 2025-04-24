@@ -60,6 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             isAdmin: true
           });
           setIsLoading(false);
+          // Never show the auth modal when using direct admin access
+          setShowAuthModal(false);
           return;
         }
         
