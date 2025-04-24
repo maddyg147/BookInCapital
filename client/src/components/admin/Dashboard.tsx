@@ -133,11 +133,7 @@ const Dashboard = () => {
               <p className="text-gray-500 dark:text-gray-300 text-center py-4">No bookings yet</p>
             )}
             
-            <div className="mt-4">
-              <Link href="/admin/bookings">
-                <Button variant="outline" className="w-full">View All Bookings</Button>
-              </Link>
-            </div>
+            {/* "View All Bookings" button removed as requested */}
           </CardContent>
         </Card>
 
@@ -173,11 +169,7 @@ const Dashboard = () => {
               <p className="text-gray-500 dark:text-gray-300 text-center py-4">No properties yet</p>
             )}
             
-            <div className="mt-4">
-              <Link href="/admin/listings">
-                <Button variant="outline" className="w-full">View All Properties</Button>
-              </Link>
-            </div>
+            {/* "View All Properties" button removed as requested */}
           </CardContent>
         </Card>
       </div>
