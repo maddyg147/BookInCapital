@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon, Menu, User, ShieldCheck } from "lucide-react";
-import SearchBar from '@/components/search/SearchBar';
+import SearchBar from '@/components/search/SearchBarNew';
 
 const Header = () => {
   const { theme, setTheme, isDarkMode } = useTheme();
