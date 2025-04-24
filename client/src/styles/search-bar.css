@@ -1,0 +1,35 @@
+/* Search bar button hover effects */
+.search-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  background-color: transparent;
+  transition: background-color 0.2s ease;
+}
+
+/* Full hover area for search buttons */
+.search-button:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.dark .search-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Set proper height for all search buttons */
+.search-button {
+  height: 100%;
+}
+
+/* Ensure text is centered in buttons */
+.search-button span, .search-button div {
+  position: relative;
+  z-index: 1;
+}
+
+/* Make the text more visible */
+.search-button {
+  font-weight: 500;
+}
