@@ -155,7 +155,7 @@ const PropertyGallery = ({ images, videos, title }: PropertyGalleryProps) => {
 
       {/* Full gallery modal */}
       <Dialog open={showFullGallery} onOpenChange={setShowFullGallery}>
-        <DialogContent className="w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] p-0" aria-describedby="gallery-description">
+        <DialogContent className="w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] p-0" aria-describedby="gallery-description" hideCloseButton={true}>
           <DialogTitle className="sr-only">{title} - Photo Gallery</DialogTitle>
           <div id="gallery-description" className="sr-only">Gallery view of property photos and videos</div>
           <div className="flex flex-col h-full bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
