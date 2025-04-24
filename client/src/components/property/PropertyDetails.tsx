@@ -28,13 +28,19 @@ const PropertyDetails = ({ property }: PropertyDetailsProps) => {
             
 
           </div>
-          <div className="h-12 w-12 bg-gray-500 dark:bg-gray-700 rounded-full flex items-center justify-center text-white">
+          <div className="h-12 w-12 rounded-full flex items-center justify-center overflow-hidden">
             {property.showLogo ? (
-              <span className="text-xs font-bold">BIC</span>
+              <img 
+                src="/images/logo.png" 
+                alt="Book In Capital Logo" 
+                className="h-12 w-12 object-contain"
+              />
             ) : (
-              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-              </svg>
+              <div className="h-12 w-12 bg-gray-500 dark:bg-gray-700 rounded-full flex items-center justify-center text-white">
+                <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+              </div>
             )}
           </div>
         </div>

@@ -54,8 +54,12 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
           </div>
           <div className="flex items-center mt-1">
             {property.showLogo ? (
-              <div className="h-5 w-5 bg-gray-500 dark:bg-gray-700 rounded-full flex items-center justify-center text-white mr-2">
-                <span className="text-[8px] font-bold">BIC</span>
+              <div className="h-5 w-5 mr-2">
+                <img 
+                  src="/images/logo.png" 
+                  alt="Book In Capital Logo" 
+                  className="h-full w-full object-contain"
+                />
               </div>
             ) : null}
             <p className="text-gray-500 dark:text-gray-400 text-sm">Hosted by Book In Capital</p>
