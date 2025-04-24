@@ -78,7 +78,7 @@ const PropertyDetails = () => {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold mt-4 mb-2">{property.title}</h1>
         <div className="mt-4 mb-2">
-          <CurrencySwitcher />
+          <CurrencySwitcher showExchangeInfo={true} />
         </div>
       </div>
       <PropertyGallery 
