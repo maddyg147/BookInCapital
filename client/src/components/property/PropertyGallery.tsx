@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { 
   Dialog, 
   DialogContent, 
-  DialogClose 
+  DialogClose,
+  DialogTitle
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
@@ -154,7 +155,9 @@ const PropertyGallery = ({ images, videos, title }: PropertyGalleryProps) => {
 
       {/* Full gallery modal */}
       <Dialog open={showFullGallery} onOpenChange={setShowFullGallery}>
-        <DialogContent className="w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] p-0">
+        <DialogContent className="w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] p-0" aria-describedby="gallery-description">
+          <DialogTitle className="sr-only">{title} - Photo Gallery</DialogTitle>
+          <div id="gallery-description" className="sr-only">Gallery view of property photos and videos</div>
           <div className="flex flex-col h-full bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
             <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
               <div className="flex items-center space-x-4">
