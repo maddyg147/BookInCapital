@@ -48,15 +48,22 @@ const AdminListings = () => {
   }, [isAuthenticated, isAdmin, authLoading, navigate]);
 
   const { data: properties, isLoading: propertiesLoading, error } = useQuery<Property[]>({
-    queryKey: ['/api/properties'],
+    queryKey: directAccess ? ['/api/properties', true] : ['/api/properties'],
   });
 
   const { mutate: deleteProperty, isPending: isDeleting } = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest('DELETE', `/api/properties/${id}`, undefined);
+      // Add directAdmin to the URL if in direct access mode
+      const url = directAccess ? 
+        `/api/properties/${id}?directAdmin=true` : 
+        `/api/properties/${id}`;
+      return apiRequest('DELETE', url, undefined);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/properties'] });
+      // Make sure to invalidate with the same query key pattern we're using above
+      queryClient.invalidateQueries({ 
+        queryKey: directAccess ? ['/api/properties', true] : ['/api/properties'] 
+      });
       toast({
         title: 'Property deleted',
         description: 'The property has been successfully removed.',
