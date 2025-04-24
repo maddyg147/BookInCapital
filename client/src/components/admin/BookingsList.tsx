@@ -68,7 +68,14 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
           
           // Important: Don't use fetch directly, use apiRequest from queryClient
           // which handles errors consistently
-          const data = await apiRequest('GET', url, undefined) as ExtendedBooking[];
+          const response = await fetch(url);
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Bookings API error:', errorText);
+            throw new Error(`Failed to fetch bookings: ${errorText}`);
+          }
+          
+          const data = await response.json() as ExtendedBooking[];
           console.log('Bookings data received:', data.length ? `${data.length} bookings` : 'No bookings');
           return data;
         } catch (err) {
@@ -76,8 +83,16 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
           throw err;
         }
       }
-      // Default query function - use apiRequest here too
-      return apiRequest('GET', '/api/bookings', undefined) as Promise<ExtendedBooking[]>;
+      
+      // Default query function - use fetch directly for better error handling
+      const response = await fetch('/api/bookings', { credentials: 'include' });
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Authentication required');
+        }
+        throw new Error('Failed to fetch bookings');
+      }
+      return response.json() as Promise<ExtendedBooking[]>;
     }
   });
 
@@ -87,10 +102,43 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
         // Use direct admin access for API requests
         const url = `/api/bookings/${id}/status?directAdmin=true`;
         console.log("Updating booking status with direct admin:", url);
-        // Use apiRequest for consistent error handling
-        return apiRequest('PUT', url, { status });
+        
+        // Use fetch directly for more control
+        const response = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ status }),
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Update booking status error:', errorText);
+          throw new Error(`Failed to update booking: ${errorText}`);
+        }
+        
+        return response.json();
       }
-      return apiRequest('PUT', `/api/bookings/${id}/status`, { status });
+      
+      // Default approach - use fetch with credentials
+      const response = await fetch(`/api/bookings/${id}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ status }),
+      });
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Authentication required');
+        }
+        throw new Error('Failed to update booking status');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       console.log("Successfully updated booking, invalidating cache");

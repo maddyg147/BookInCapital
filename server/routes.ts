@@ -340,12 +340,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Special check for direct admin access - always return all bookings
       if (req.query.directAdmin === 'true') {
         console.log("Using direct admin access for bookings endpoint");
-        const allBookings = await storage.getAllBookings();
-        return res.status(200).json(allBookings);
+        try {
+          const allBookings = await storage.getAllBookings();
+          console.log(`Successfully retrieved ${allBookings.length} bookings with directAdmin`);
+          return res.status(200).json(allBookings);
+        } catch (err) {
+          console.error("Error fetching bookings with directAdmin:", err);
+          return res.status(500).json({ message: "Failed to fetch bookings with directAdmin" });
+        }
       }
       
       // Check if user is authenticated
       if (!req.session.userId) {
+        console.log("Unauthorized access attempt to bookings - no userId in session");
         return res.status(401).json({ message: "Unauthorized" });
       }
       

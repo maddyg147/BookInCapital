@@ -47,14 +47,14 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
             <div className="flex flex-col h-0 flex-1 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
               <div className="flex items-center h-16 flex-shrink-0 px-4 border-b border-gray-200 dark:border-gray-700">
                 <Link href="/">
-                  <a className="flex items-center">
+                  <div className="flex items-center cursor-pointer">
                     <svg className="h-8 w-auto text-primary dark:text-primary" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 2L2 9.5l1 1L12 5l9 5.5 1-1L12 2zm0 3L4 9.5V20h16V9.5L12 5z"/>
                     </svg>
                     <span className="ml-2 text-xl font-bold text-gray-900 dark:text-white">
                       Book In Capital
                     </span>
-                  </a>
+                  </div>
                 </Link>
               </div>
               <div className="flex-1 flex flex-col overflow-y-auto">
@@ -63,12 +63,12 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                     const isActive = location.startsWith(item.href);
                     return (
                       <Link key={item.name} href={getHref(item.href)}>
-                        <a
+                        <div
                           className={cn(
                             isActive
                               ? 'bg-gray-100 dark:bg-gray-700 text-primary dark:text-white'
                               : 'text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700',
-                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md cursor-pointer'
                           )}
                         >
                           <item.icon
@@ -81,7 +81,7 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                             aria-hidden="true"
                           />
                           {item.name}
-                        </a>
+                        </div>
                       </Link>
                     );
                   })}
@@ -89,10 +89,10 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                 <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                   <div className="flex items-center space-x-4">
                     <Link href="/">
-                      <a className="flex items-center text-sm font-medium text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white">
+                      <div className="flex items-center text-sm font-medium text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white cursor-pointer">
                         <Home className="h-5 w-5 mr-2" />
                         Back to site
-                      </a>
+                      </div>
                     </Link>
                   </div>
                   <button
@@ -117,9 +117,9 @@ const AdminLayout = ({ children, title }: AdminLayoutProps) => {
                   <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">{title}</h1>
                   <div className="md:hidden">
                     <Link href="/">
-                      <a className="text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white">
+                      <div className="text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white cursor-pointer">
                         <Home className="h-6 w-6" />
-                      </a>
+                      </div>
                     </Link>
                   </div>
                 </div>
