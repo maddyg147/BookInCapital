@@ -66,16 +66,9 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
           const url = '/api/bookings?directAdmin=true';
           console.log("Fetching bookings from:", url);
           
-          const response = await fetch(url);
-          console.log('Bookings API response status:', response.status);
-          
-          if (!response.ok) {
-            const errorText = await response.text();
-            console.error('Bookings API error:', errorText);
-            throw new Error(`Failed to fetch bookings: ${errorText}`);
-          }
-          
-          const data = await response.json();
+          // Important: Don't use fetch directly, use apiRequest from queryClient
+          // which handles errors consistently
+          const data = await apiRequest('GET', url, undefined) as ExtendedBooking[];
           console.log('Bookings data received:', data.length ? `${data.length} bookings` : 'No bookings');
           return data;
         } catch (err) {
@@ -83,10 +76,8 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
           throw err;
         }
       }
-      // Default query function
-      const response = await fetch('/api/bookings', { credentials: 'include' });
-      if (!response.ok) throw new Error('Failed to fetch bookings');
-      return response.json();
+      // Default query function - use apiRequest here too
+      return apiRequest('GET', '/api/bookings', undefined) as Promise<ExtendedBooking[]>;
     }
   });
 
@@ -96,17 +87,8 @@ const BookingsList = ({ directAdmin = false }: BookingsListProps) => {
         // Use direct admin access for API requests
         const url = `/api/bookings/${id}/status?directAdmin=true`;
         console.log("Updating booking status with direct admin:", url);
-        const response = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status })
-        });
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('Booking status update error:', errorText);
-          throw new Error(`Failed to update booking status: ${errorText}`);
-        }
-        return response;
+        // Use apiRequest for consistent error handling
+        return apiRequest('PUT', url, { status });
       }
       return apiRequest('PUT', `/api/bookings/${id}/status`, { status });
     },

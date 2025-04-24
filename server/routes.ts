@@ -516,6 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(200).json(booking);
     } catch (error) {
+      console.error("Error updating booking status:", error);
       res.status(500).json({ message: "Server error" });
     }
   });
