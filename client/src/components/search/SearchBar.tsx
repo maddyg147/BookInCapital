@@ -175,13 +175,130 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
     );
   }
 
+  const [hoverAnywhere, setHoverAnywhere] = useState(false);
+  const [hoverDates, setHoverDates] = useState(false);
+  const [hoverGuests, setHoverGuests] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(document.documentElement.classList.contains('dark'));
+  
+  // Listen for dark mode changes
+  useEffect(() => {
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.attributeName === 'class') {
+          setIsDarkMode(document.documentElement.classList.contains('dark'));
+        }
+      });
+    });
+    
+    observer.observe(document.documentElement, { attributes: true });
+    
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  
+  // Inline styles for more direct control
+  const containerStyle = {
+    display: 'flex',
+    height: '48px',
+    borderRadius: '9999px',
+    border: '1px solid #dddddd',
+    backgroundColor: '#ffffff',
+    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05)',
+    overflow: 'hidden',
+  };
+  
+  const darkContainerStyle = {
+    ...containerStyle,
+    backgroundColor: '#2d2d2d',
+    border: '1px solid #444444',
+  };
+  
+  const buttonBaseStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    padding: '0 16px',
+    border: 'none',
+    background: 'transparent',
+    cursor: 'pointer',
+    color: '#222222',
+    fontSize: '14px',
+    fontWeight: 500,
+  };
+  
+  const darkButtonBaseStyle = {
+    ...buttonBaseStyle,
+    color: '#ffffff',
+  };
+  
+  const anywhereButtonStyle = {
+    ...buttonBaseStyle,
+    borderTopLeftRadius: '9999px',
+    borderBottomLeftRadius: '9999px',
+    borderRight: '1px solid #dddddd',
+    maxWidth: '120px',
+    paddingLeft: '20px',
+    textAlign: 'left' as const,
+    justifyContent: 'flex-start',
+    background: hoverAnywhere ? '#f7f7f7' : 'transparent',
+  };
+  
+  const darkAnywhereButtonStyle = {
+    ...anywhereButtonStyle,
+    ...darkButtonBaseStyle,
+    borderRight: '1px solid #444444',
+    background: hoverAnywhere ? '#444444' : 'transparent',
+  };
+  
+  const datesButtonStyle = {
+    ...buttonBaseStyle,
+    borderRight: '1px solid #dddddd',
+    background: hoverDates ? '#f7f7f7' : 'transparent',
+  };
+  
+  const darkDatesButtonStyle = {
+    ...datesButtonStyle,
+    ...darkButtonBaseStyle,
+    borderRight: '1px solid #444444',
+    background: hoverDates ? '#444444' : 'transparent',
+  };
+  
+  const guestsButtonStyle = {
+    ...buttonBaseStyle,
+    borderTopRightRadius: '9999px',
+    borderBottomRightRadius: '9999px',
+    paddingRight: '12px',
+    background: hoverGuests ? '#f7f7f7' : 'transparent',
+  };
+  
+  const darkGuestsButtonStyle = {
+    ...guestsButtonStyle,
+    ...darkButtonBaseStyle,
+    background: hoverGuests ? '#444444' : 'transparent',
+  };
+  
+  const searchButtonStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: '8px',
+    width: '32px',
+    height: '32px',
+    borderRadius: '50%',
+    background: '#FF385C',
+    color: 'white',
+  };
+  
   return (
     <div className="relative">
-      <div className="search-bar-container bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+      <div style={isDarkMode ? darkContainerStyle : containerStyle}>
         <div className="relative">
           <button 
-            id="anywhere-button"
-            className="search-button border-r border-gray-200 dark:border-gray-700 truncate max-w-[120px] text-black dark:text-white"
+            style={isDarkMode ? darkAnywhereButtonStyle : anywhereButtonStyle}
+            onMouseEnter={() => setHoverAnywhere(true)}
+            onMouseLeave={() => setHoverAnywhere(false)}
             onClick={(e: React.MouseEvent) => {
               e.preventDefault();
               setShowQuickLocations(!showQuickLocations);
@@ -246,8 +363,9 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         </div>
         
         <button 
-          id="dates-button"
-          className="search-button border-r border-gray-200 dark:border-gray-700 whitespace-nowrap text-black dark:text-white"
+          style={isDarkMode ? darkDatesButtonStyle : datesButtonStyle}
+          onMouseEnter={() => setHoverDates(true)}
+          onMouseLeave={() => setHoverDates(false)}
           onClick={(e: React.MouseEvent) => {
             e.preventDefault();
             openSearchModal('dates');
@@ -255,19 +373,21 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         >
           {getDateRangeText()}
         </button>
+        
         <button 
-          id="guests-button"
-          className="search-button text-black dark:text-white"
+          style={isDarkMode ? darkGuestsButtonStyle : guestsButtonStyle}
+          onMouseEnter={() => setHoverGuests(true)}
+          onMouseLeave={() => setHoverGuests(false)}
           onClick={(e: React.MouseEvent) => {
             e.preventDefault();
             openSearchModal('guests');
           }}
         >
-          <span className="text-sm font-normal whitespace-nowrap">
+          <span style={{ whiteSpace: 'nowrap', fontSize: '14px' }}>
             {getGuestsText()}
           </span>
           <div 
-            className="ml-2 bg-[#FF385C] p-2 rounded-full text-white cursor-pointer"
+            style={searchButtonStyle}
             onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
               applySearch();
