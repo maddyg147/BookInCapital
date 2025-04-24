@@ -177,10 +177,11 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
 
   return (
     <div className="relative">
-      <div className="flex items-center h-12 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
+      <div className="search-bar-container bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
         <div className="relative">
           <button 
-            className="search-button h-full px-4 rounded-l-full font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors truncate max-w-[120px] text-black dark:text-white flex items-center justify-center"
+            id="anywhere-button"
+            className="search-button border-r border-gray-200 dark:border-gray-700 truncate max-w-[120px] text-black dark:text-white"
             onClick={(e: React.MouseEvent) => {
               e.preventDefault();
               setShowQuickLocations(!showQuickLocations);
@@ -245,7 +246,8 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
         </div>
         
         <button 
-          className="search-button h-full px-4 font-medium text-sm border-r border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors whitespace-nowrap text-black dark:text-white flex items-center justify-center"
+          id="dates-button"
+          className="search-button border-r border-gray-200 dark:border-gray-700 whitespace-nowrap text-black dark:text-white"
           onClick={(e: React.MouseEvent) => {
             e.preventDefault();
             openSearchModal('dates');
@@ -254,7 +256,8 @@ const SearchBar = ({ mobile = false }: SearchBarProps) => {
           {getDateRangeText()}
         </button>
         <button 
-          className="search-button h-full pl-4 pr-2 rounded-r-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-black dark:text-white"
+          id="guests-button"
+          className="search-button text-black dark:text-white"
           onClick={(e: React.MouseEvent) => {
             e.preventDefault();
             openSearchModal('guests');

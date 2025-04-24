@@ -1,35 +1,108 @@
-/* Search bar button hover effects */
+/* Airbnb-style search bar styling */
+
+/* Global reset for the search bar container */
+.search-bar-container {
+  display: flex;
+  height: 48px;
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s ease;
+  border-radius: 9999px;
+  align-items: center;
+}
+
+.search-bar-container:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+/* Basic reset for the buttons */
 .search-button {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 80px;
+  height: 100%;
+  padding: 0 16px;
   background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
   transition: background-color 0.2s ease;
+  min-width: 90px;
 }
 
-/* Full hover area for search buttons */
+.dark .search-button {
+  color: #f7f7f7;
+}
+
+/* Hover state - the most important part */
 .search-button:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: #f7f7f7;
 }
 
 .dark .search-button:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: #2d2d2d;
 }
 
-/* Set proper height for all search buttons */
-.search-button {
-  height: 100%;
+/* First button (rounded left) */
+button.search-button:first-child {
+  border-top-left-radius: 9999px !important;
+  border-bottom-left-radius: 9999px !important;
 }
 
-/* Ensure text is centered in buttons */
-.search-button span, .search-button div {
-  position: relative;
-  z-index: 1;
+/* Specifically target the "Anywhere" button */
+#anywhere-button {
+  border-top-left-radius: 9999px !important;
+  border-bottom-left-radius: 9999px !important;
+  text-align: left !important;
+  padding-left: 20px !important;
 }
 
-/* Make the text more visible */
-.search-button {
-  font-weight: 500;
+#anywhere-button:hover {
+  background-color: #f7f7f7 !important;
+}
+
+.dark #anywhere-button:hover {
+  background-color: #2d2d2d !important;
+}
+
+/* Last button (rounded right) */
+.search-button:last-of-type {
+  border-top-right-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+}
+
+/* Make sure the text inside buttons is visible and centered */
+.search-button span {
+  white-space: nowrap;
+}
+
+/* Border between buttons */
+.search-button.border-r {
+  border-right: 1px solid #dddddd;
+}
+
+.dark .search-button.border-r {
+  border-right: 1px solid #2d2d2d;
+}
+
+/* Small icon button inside the search button */
+.search-button div.bg-\[\#FF385C\] {
+  background-color: #FF385C;
+  margin-left: 8px;
+  border-radius: 50%;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Media query for smaller screens */
+@media (max-width: 768px) {
+  .search-button {
+    padding: 0 12px;
+    min-width: 70px;
+  }
 }
