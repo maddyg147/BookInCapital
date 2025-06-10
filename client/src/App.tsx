@@ -17,6 +17,12 @@ import AdminListings from "./pages/AdminListings";
 import AdminBookings from "./pages/AdminBookings";
 import AdminReviews from "./pages/AdminReviews";
 import AdminSettings from "./pages/AdminSettings";
+import Help from "./pages/Help";
+import Contact from "./pages/Contact";
+import About from "./pages/About";
+import Careers from "./pages/Careers";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import AuthModal from "./components/auth/AuthModal";
 import SearchModal from "./components/search/SearchModal";
 import { toast } from "@/hooks/use-toast";
@@ -75,6 +81,12 @@ function App() {
                   <Switch>
                     <Route path="/" component={Home} />
                     <Route path="/property/:id" component={PropertyDetails} />
+                    <Route path="/help" component={Help} />
+                    <Route path="/contact" component={Contact} />
+                    <Route path="/about" component={About} />
+                    <Route path="/careers" component={Careers} />
+                    <Route path="/privacy" component={Privacy} />
+                    <Route path="/terms" component={Terms} />
                     <Route path="/admin">
                       {(params) => <ProtectedAdminRoute component={Admin} params={params} />}
                     </Route>
