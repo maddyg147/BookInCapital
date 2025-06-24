@@ -98,6 +98,13 @@ The application is configured for Replit deployment with:
 ## Changelog
 
 - June 24, 2025. Initial setup
+- June 24, 2025. Updated all business contact information across the platform:
+  - Phone: +92 316 150 6065
+  - Address: Apartment 914, Elysium Tower, Opposite Centaurus, Jinnah Avenue, G-8, Islamabad, Pakistan
+  - Business hours: 24/7 availability
+  - Social media: Updated Facebook and Instagram links, removed Twitter
+  - Updated footer pages (Help, Contact, About, Careers, Privacy, Terms)
+  - Updated admin settings panel with correct business information
 
 ## User Preferences
 
