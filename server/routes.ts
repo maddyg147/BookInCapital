@@ -202,6 +202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const properties = await storage.getAllProperties();
       res.status(200).json(properties);
     } catch (error) {
+      console.error("Error fetching properties:", error);
       res.status(500).json({ message: "Server error" });
     }
   });

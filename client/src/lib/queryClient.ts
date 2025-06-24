@@ -12,31 +12,18 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  console.log(`Making ${method} request to ${url}`);
-  
   let body: string | undefined;
   
   if (data) {
     try {
       body = JSON.stringify(data);
-      const bodySizeMB = (body.length / 1024 / 1024).toFixed(2);
-      console.log(`Request body size: ${bodySizeMB} MB`);
-      
-      // Warn about large payloads
-      if (body.length > 10 * 1024 * 1024) {
-        console.warn(`WARNING: Very large payload (${bodySizeMB} MB)`);
-      }
     } catch (error) {
-      console.error("Error stringifying request data:", error);
       throw new Error("Failed to process request data: " + (error instanceof Error ? error.message : String(error)));
     }
   }
   
   try {
-    // Extract URL parameters
     const urlObj = new URL(url, window.location.origin);
-    
-    // For server fetch, we need to recreate the proper URL
     const fetchUrl = urlObj.pathname + urlObj.search;
     
     const res = await fetch(fetchUrl, {
@@ -48,19 +35,14 @@ export async function apiRequest(
       body,
       credentials: "include",
     });
-
-    // Log the response status
-    console.log(`Response status for ${url}: ${res.status}`);
     
     try {
       await throwIfResNotOk(res);
       return res;
     } catch (error) {
-      console.error(`API request error for ${url}:`, error);
       throw error;
     }
   } catch (networkError) {
-    console.error(`Network error for ${url}:`, networkError);
     throw new Error("Network error: " + (networkError instanceof Error ? networkError.message : String(networkError)));
   }
 }

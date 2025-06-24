@@ -9,7 +9,7 @@ import { useSearch } from '@/context/SearchContext';
 
 const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(8); // Number of properties to display initially
+  const [visibleCount, setVisibleCount] = useState(12); // Number of properties to display initially
   const { location, checkIn, checkOut, guests } = useSearch();
 
   const { data: properties, isLoading, error } = useQuery<Property[]>({
@@ -39,7 +39,7 @@ const Home = () => {
   }) : [];
 
   const showMoreProperties = () => {
-    setVisibleCount(prevCount => prevCount + 8);
+    setVisibleCount(prevCount => prevCount + 12);
   };
 
   // Format date as string if available

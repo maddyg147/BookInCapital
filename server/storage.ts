@@ -67,15 +67,11 @@ export class DatabaseStorage implements IStorage {
   
   // Property operations
   async getAllProperties(): Promise<Property[]> {
-    // Add simple caching mechanism and optimize query
-    const properties = await db.select().from(properties);
-    return properties;
+    return await db.select().from(properties);
   }
 
   async getProperty(id: number): Promise<Property | undefined> {
     const [property] = await db.select().from(properties).where(eq(properties.id, id));
-    console.log("getProperty - Retrieved property:", property);
-    console.log("getProperty - guestFavorite value:", property?.guestFavorite);
     return property || undefined;
   }
 
@@ -85,19 +81,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateProperty(id: number, insertProperty: InsertProperty): Promise<Property | undefined> {
-    console.log("updateProperty - input data:", insertProperty);
-    console.log("updateProperty - guestFavorite value:", insertProperty.guestFavorite);
-    console.log("updateProperty - propertyType value:", insertProperty.propertyType);
-    
     const [property] = await db
       .update(properties)
       .set(insertProperty)
       .where(eq(properties.id, id))
       .returning();
-    
-    console.log("updateProperty - After DB update - response:", property);
-    console.log("updateProperty - After DB update - guestFavorite:", property?.guestFavorite);
-    console.log("updateProperty - After DB update - propertyType:", property?.propertyType);
     
     return property || undefined;
   }

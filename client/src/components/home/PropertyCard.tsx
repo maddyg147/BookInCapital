@@ -27,7 +27,9 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
             <img 
               src={property.images[0]} 
               className="w-full h-full object-cover" 
-              alt={property.title} 
+              alt={property.title}
+              loading="lazy"
+              decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
           </div>
