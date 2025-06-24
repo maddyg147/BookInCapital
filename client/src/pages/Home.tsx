@@ -123,16 +123,15 @@ const Home = () => {
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8 mb-8">
-                {filteredProperties && filteredProperties.length > 0 ? (
-                // Show filtered properties
+              {filteredProperties && filteredProperties.length > 0 ? (
                 filteredProperties
                   .slice(0, visibleCount)
                   .map(property => (
                     <PropertyCard key={property.id} property={property} />
                   ))
               ) : (
-                // No properties found
                 <div className="col-span-full text-center py-12">
+                  <h3 className="text-xl font-semibold mb-2">No properties found</h3>
                   <p className="text-gray-500 dark:text-gray-400">
                     {selectedCategory && !hasFilters
                       ? `No properties found in "${selectedCategory}" category.` 
