@@ -2,40 +2,7 @@ import { MapPin, Clock, Users, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const Careers = () => {
-  const positions = [
-    {
-      title: 'Senior Frontend Developer',
-      department: 'Engineering',
-      location: 'Remote',
-      type: 'Full-time',
-      description: 'Join our engineering team to build exceptional user experiences for millions of travelers worldwide.',
-      requirements: ['5+ years React experience', 'TypeScript proficiency', 'Modern CSS frameworks', 'API integration experience']
-    },
-    {
-      title: 'Product Manager',
-      department: 'Product',
-      location: 'New York, NY',
-      type: 'Full-time',
-      description: 'Lead product strategy and development for our core booking platform and mobile applications.',
-      requirements: ['3+ years product management', 'Travel industry experience', 'Data-driven mindset', 'Cross-functional leadership']
-    },
-    {
-      title: 'Customer Success Manager',
-      department: 'Customer Success',
-      location: 'San Francisco, CA',
-      type: 'Full-time',
-      description: 'Help our hosts maximize their success and ensure exceptional guest experiences.',
-      requirements: ['Customer service excellence', 'Problem-solving skills', 'Communication expertise', 'Travel industry knowledge']
-    },
-    {
-      title: 'UX/UI Designer',
-      department: 'Design',
-      location: 'Remote',
-      type: 'Full-time',
-      description: 'Design intuitive and beautiful interfaces that make travel booking effortless and enjoyable.',
-      requirements: ['Portfolio of web/mobile designs', 'Figma/Sketch proficiency', 'User research experience', 'Design systems knowledge']
-    }
-  ];
+
 
   const benefits = [
     {
@@ -97,54 +64,26 @@ const Careers = () => {
           </div>
         </div>
 
-        {/* Open Positions */}
+        {/* Career Opportunities */}
         <div className="mb-20">
-          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">
-            Open Positions
+          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-8">
+            Career Opportunities
           </h2>
-          
-          <div className="max-w-4xl mx-auto space-y-6">
-            {positions.map((position, index) => (
-              <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 hover:shadow-lg transition-shadow">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
-                  <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                      {position.title}
-                    </h3>
-                    <div className="flex flex-wrap gap-3 text-sm text-gray-600 dark:text-gray-300">
-                      <span className="flex items-center">
-                        <Briefcase className="h-4 w-4 mr-1" />
-                        {position.department}
-                      </span>
-                      <span className="flex items-center">
-                        <MapPin className="h-4 w-4 mr-1" />
-                        {position.location}
-                      </span>
-                      <span className="flex items-center">
-                        <Clock className="h-4 w-4 mr-1" />
-                        {position.type}
-                      </span>
-                    </div>
-                  </div>
-                  <Button className="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700">
-                    Apply Now
-                  </Button>
-                </div>
-                
-                <p className="text-gray-600 dark:text-gray-300 mb-4">
-                  {position.description}
-                </p>
-                
-                <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Requirements:</h4>
-                  <ul className="list-disc list-inside text-gray-600 dark:text-gray-300 text-sm space-y-1">
-                    {position.requirements.map((req, reqIndex) => (
-                      <li key={reqIndex}>{req}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
+          <div className="max-w-4xl mx-auto text-center">
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">
+              We're always looking for talented individuals to join our team. While we don't have specific openings at the moment, we encourage passionate candidates to reach out.
+            </p>
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8">
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                Interested in Working With Us?
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-6">
+                Send us your resume and a cover letter explaining why you'd like to join our team. We'll keep your information on file for future opportunities.
+              </p>
+              <Button className="bg-blue-600 hover:bg-blue-700">
+                Send Your Resume
+              </Button>
+            </div>
           </div>
         </div>
 

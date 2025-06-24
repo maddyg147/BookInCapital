@@ -201,8 +201,8 @@ const Privacy = () => {
                 <p>If you have questions about this Privacy Policy or our data practices, please contact us:</p>
                 <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
                   <p><strong>Email:</strong> privacy@bookincapital.com</p>
-                  <p><strong>Address:</strong> 123 Main Street, Capital City, CC 12345</p>
-                  <p><strong>Phone:</strong> +1 (555) 123-4567</p>
+                  <p><strong>Address:</strong> Apartment 914, Elysium Tower, Opposite Centaurus, Jinnah Avenue, G-8, Islamabad, Pakistan</p>
+                  <p><strong>Phone:</strong> +92 316 150 6065</p>
                 </div>
               </div>
             </section>

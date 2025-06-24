@@ -156,9 +156,9 @@ const Contact = () => {
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Address</h3>
                   <p className="text-gray-600 dark:text-gray-300">
-                    123 Main Street<br />
-                    Capital City, CC 12345<br />
-                    United States
+                    Apartment 914, Elysium Tower<br />
+                    Opposite Centaurus, Jinnah Avenue<br />
+                    G-8, Islamabad, Pakistan
                   </p>
                 </div>
               </div>
@@ -170,7 +170,7 @@ const Contact = () => {
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Phone</h3>
                   <p className="text-gray-600 dark:text-gray-300">
-                    +1 (555) 123-4567<br />
+                    +92 316 150 6065<br />
                     <span className="text-sm">Available 24/7</span>
                   </p>
                 </div>
@@ -196,10 +196,8 @@ const Contact = () => {
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Business Hours</h3>
                   <p className="text-gray-600 dark:text-gray-300">
-                    Monday - Friday: 9:00 AM - 6:00 PM<br />
-                    Saturday: 10:00 AM - 4:00 PM<br />
-                    Sunday: Closed<br />
-                    <span className="text-sm text-blue-600">Emergency support available 24/7</span>
+                    Available 24/7<br />
+                    <span className="text-sm text-blue-600">Round-the-clock support</span>
                   </p>
                 </div>
               </div>
