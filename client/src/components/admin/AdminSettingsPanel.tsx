@@ -105,9 +105,9 @@ export default function AdminSettingsPanel({ directAdmin = false }: AdminSetting
     siteDescription: "Your premier destination for the finest accommodations in the capital city.",
     
     // Business settings
-    businessAddress: "123 Capital Street, Suite 500, Capital City",
-    phoneNumber: "+1 (234) 567-8900",
-    businessHours: "Monday-Friday: 9am-6pm, Sat-Sun: 10am-4pm",
+    businessAddress: "Apartment 914, Elysium Tower, Opposite Centaurus, Jinnah Avenue, G-8, Islamabad, Pakistan",
+    phoneNumber: "+92 316 150 6065",
+    businessHours: "24/7 - Available around the clock",
     
     // Email settings
     adminEmail: "admin@bookincapital.com",
