@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Property } from '@shared/schema';
 import CategoryFilter from '@/components/home/CategoryFilter';
 import PropertyCard, { PropertyCardSkeleton } from '@/components/home/PropertyCard';
+import { PropertyGridSkeleton } from '@/components/ui/loading-skeleton';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, X } from 'lucide-react';
 import { useSearch } from '@/context/SearchContext';
