@@ -15,6 +15,7 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
 
   const { data: categories, isLoading, error } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
+    staleTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
   // Handle scroll shadows

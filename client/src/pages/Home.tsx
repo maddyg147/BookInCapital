@@ -118,15 +118,12 @@ const Home = () => {
               There was an error loading available properties. Please try again later.
             </p>
           </div>
+        ) : isLoading ? (
+          <PropertyGridSkeleton />
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8 mb-8">
-              {isLoading ? (
-                // Show skeletons while loading
-                Array(8).fill(0).map((_, index) => (
-                  <PropertyCardSkeleton key={index} />
-                ))
-              ) : filteredProperties && filteredProperties.length > 0 ? (
+                {filteredProperties && filteredProperties.length > 0 ? (
                 // Show filtered properties
                 filteredProperties
                   .slice(0, visibleCount)

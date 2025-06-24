@@ -105,6 +105,13 @@ The application is configured for Replit deployment with:
   - Social media: Updated Facebook and Instagram links, removed Twitter
   - Updated footer pages (Help, Contact, About, Careers, Privacy, Terms)
   - Updated admin settings panel with correct business information
+- June 24, 2025. Performance optimizations implemented:
+  - Added HTTP cache headers for API responses (2-5 minutes)
+  - Implemented React Query caching with appropriate stale times
+  - Optimized image loading with lazy loading and reduced quality placeholders
+  - Improved database queries with ordering
+  - Added loading skeletons for better perceived performance
+  - Reduced console.log statements to minimize performance overhead
 
 ## User Preferences
 

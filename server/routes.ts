@@ -199,6 +199,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Properties routes
   app.get("/api/properties", async (req, res) => {
     try {
+      // Add cache headers for better performance
+      res.set('Cache-Control', 'public, max-age=120'); // 2 minutes cache
       const properties = await storage.getAllProperties();
       res.status(200).json(properties);
     } catch (error) {
