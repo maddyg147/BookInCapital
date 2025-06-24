@@ -112,7 +112,7 @@ const Help = () => {
                   Call us 24/7 for immediate assistance
                 </p>
                 <p className="font-mono text-lg text-gray-900 dark:text-white">
-                  +1 (555) 123-4567
+                  +92 316 150 6065
                 </p>
               </div>
 
