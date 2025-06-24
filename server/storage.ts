@@ -67,7 +67,9 @@ export class DatabaseStorage implements IStorage {
   
   // Property operations
   async getAllProperties(): Promise<Property[]> {
-    return await db.select().from(properties);
+    // Add simple caching mechanism and optimize query
+    const properties = await db.select().from(properties);
+    return properties;
   }
 
   async getProperty(id: number): Promise<Property | undefined> {

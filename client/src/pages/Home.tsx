@@ -14,6 +14,7 @@ const Home = () => {
 
   const { data: properties, isLoading, error } = useQuery<Property[]>({
     queryKey: ['/api/properties'],
+    staleTime: 2 * 60 * 1000, // 2 minutes cache for home page
   });
 
   // Apply all filters: category, location, dates, and guests
