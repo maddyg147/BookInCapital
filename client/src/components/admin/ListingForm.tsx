@@ -30,6 +30,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, X, Image as ImageIcon } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SimpleUpload } from './SimpleUpload';
+import LocationPicker from './LocationPicker';
 
 // Images constraints
 const MIN_IMAGES = 5;
@@ -513,79 +514,33 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField
-            control={form.control}
-            name="title"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Title</FormLabel>
-                <FormControl>
-                  <Input placeholder="Property title" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Title</FormLabel>
+              <FormControl>
+                <Input placeholder="Property title" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="location"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Location</FormLabel>
-                <FormControl>
-                  <Input placeholder="City, Country" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField
-            control={form.control}
-            name="latitude"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Latitude (optional)</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="e.g. 34.0522" 
-                    {...field} 
-                    value={field.value || ''}
-                  />
-                </FormControl>
-                <FormDescription>
-                  Precise latitude for map display
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="longitude"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Longitude (optional)</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="e.g. -118.2437" 
-                    {...field} 
-                    value={field.value || ''}
-                  />
-                </FormControl>
-                <FormDescription>
-                  Precise longitude for map display
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        {/* Location Picker - Interactive Map */}
+        <LocationPicker
+          value={{
+            location: form.watch('location') || '',
+            latitude: form.watch('latitude') || '',
+            longitude: form.watch('longitude') || '',
+          }}
+          onChange={(data) => {
+            form.setValue('location', data.location);
+            form.setValue('latitude', data.latitude);
+            form.setValue('longitude', data.longitude);
+          }}
+        />
 
         <FormField
           control={form.control}
