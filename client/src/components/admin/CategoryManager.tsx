@@ -82,13 +82,26 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
         });
       }
     },
-    onSuccess: () => {
-      // Force refetch categories data
-      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
-      queryClient.refetchQueries({ queryKey: ['/api/categories'] });
+    onSuccess: async (data: Category) => {
+      // Optimistically update the cache immediately
+      if (editingCategory) {
+        // Update existing category
+        queryClient.setQueryData(['/api/categories'], (oldData: Category[] | undefined) => {
+          if (!oldData) return oldData;
+          return oldData.map(category => category.id === editingCategory.id ? data : category);
+        });
+      } else {
+        // Add new category
+        queryClient.setQueryData(['/api/categories'], (oldData: Category[] | undefined) => {
+          if (!oldData) return [data];
+          return [...oldData, data];
+        });
+      }
+      // Refetch to ensure consistency
+      await refetch();
       toast({
         title: editingCategory ? "Category updated" : "Category created",
-        description: `${formData.name} has been ${editingCategory ? 'updated' : 'added'} successfully.`,
+        description: `${data.name} has been ${editingCategory ? 'updated' : 'added'} successfully.`,
       });
       closeDialog();
     },
@@ -108,11 +121,15 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
       console.log(`Attempting to delete category ${id}`);
       return apiRequest('DELETE', `/api/categories/${id}${directAdminParam}`);
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       console.log(`Successfully deleted category ${variables}`);
-      // Force refetch categories data
-      refetch();
-      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      // Immediately update the local cache by removing the deleted category
+      queryClient.setQueryData(['/api/categories'], (oldData: Category[] | undefined) => {
+        if (!oldData) return oldData;
+        return oldData.filter(category => category.id !== variables);
+      });
+      // Also refetch to ensure we have the latest data
+      await refetch();
       toast({
         title: "Category deleted",
         description: "Category has been removed successfully.",
