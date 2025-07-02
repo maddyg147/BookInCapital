@@ -56,10 +56,11 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
   const queryClient = useQueryClient();
 
   // Fetch categories
-  const { data: categories, isLoading, error } = useQuery<Category[]>({
+  const { data: categories, isLoading, error, refetch } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
     staleTime: 0,
     refetchOnWindowFocus: true,
+    refetchOnMount: true,
   });
 
   // Create/Update category mutation
@@ -110,8 +111,8 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
     onSuccess: (data, variables) => {
       console.log(`Successfully deleted category ${variables}`);
       // Force refetch categories data
+      refetch();
       queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
-      queryClient.refetchQueries({ queryKey: ['/api/categories'] });
       toast({
         title: "Category deleted",
         description: "Category has been removed successfully.",
@@ -367,7 +368,20 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
                 variant="destructive" 
                 onClick={() => {
                   if (!isDeleting && deleteConfirmId) {
-                    deleteCategory(deleteConfirmId);
+                    // Verify category still exists before deleting
+                    const categoryExists = categories?.find(c => c.id === deleteConfirmId);
+                    if (categoryExists) {
+                      deleteCategory(deleteConfirmId);
+                    } else {
+                      console.log(`Category ${deleteConfirmId} no longer exists, refreshing list`);
+                      refetch();
+                      setDeleteConfirmId(null);
+                      toast({
+                        title: "Category not found",
+                        description: "This category has already been deleted.",
+                        variant: "destructive",
+                      });
+                    }
                   }
                 }}
                 disabled={isDeleting}
