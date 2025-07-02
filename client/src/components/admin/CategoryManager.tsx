@@ -59,6 +59,7 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
   const { data: categories, isLoading, error } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   // Create/Update category mutation
@@ -81,7 +82,9 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
       }
     },
     onSuccess: () => {
+      // Force refetch categories data
       queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      queryClient.refetchQueries({ queryKey: ['/api/categories'] });
       toast({
         title: editingCategory ? "Category updated" : "Category created",
         description: `${formData.name} has been ${editingCategory ? 'updated' : 'added'} successfully.`,
@@ -104,7 +107,9 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
       return apiRequest('DELETE', `/api/categories/${id}${directAdminParam}`);
     },
     onSuccess: () => {
+      // Force refetch categories data
       queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      queryClient.refetchQueries({ queryKey: ['/api/categories'] });
       toast({
         title: "Category deleted",
         description: "Category has been removed successfully.",
