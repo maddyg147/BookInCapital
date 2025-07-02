@@ -104,9 +104,11 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
   const { mutate: deleteCategory, isPending: isDeleting } = useMutation({
     mutationFn: async (id: number) => {
       const directAdminParam = directAdmin ? '?directAdmin=true' : '';
+      console.log(`Attempting to delete category ${id}`);
       return apiRequest('DELETE', `/api/categories/${id}${directAdminParam}`);
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      console.log(`Successfully deleted category ${variables}`);
       // Force refetch categories data
       queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
       queryClient.refetchQueries({ queryKey: ['/api/categories'] });
@@ -116,7 +118,8 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
       });
       setDeleteConfirmId(null);
     },
-    onError: (error) => {
+    onError: (error, variables) => {
+      console.error(`Failed to delete category ${variables}:`, error);
       toast({
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to delete category",
@@ -173,12 +176,6 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
 
   const handleDelete = (id: number) => {
     setDeleteConfirmId(id);
-  };
-
-  const confirmDelete = () => {
-    if (deleteConfirmId) {
-      deleteCategory(deleteConfirmId);
-    }
   };
 
   if (error) {
@@ -368,7 +365,11 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
               </Button>
               <Button 
                 variant="destructive" 
-                onClick={confirmDelete}
+                onClick={() => {
+                  if (!isDeleting && deleteConfirmId) {
+                    deleteCategory(deleteConfirmId);
+                  }
+                }}
                 disabled={isDeleting}
               >
                 {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
