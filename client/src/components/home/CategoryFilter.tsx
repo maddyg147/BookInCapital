@@ -76,23 +76,10 @@ const CategoryFilter = ({ selectedCategory, onSelectCategory }: CategoryFilterPr
                     selectedCategory === category.name.toLowerCase() ? null : category.name.toLowerCase()
                   )}
                 >
-                  <div className="category-icon flex items-center justify-center h-7 w-7 relative">
-                    <img 
-                      src={category.icon} 
-                      className={`h-5 w-5 transition-transform duration-300 ${
-                        selectedCategory === category.name.toLowerCase() ? 'scale-110' : 'group-hover:scale-110'
-                      }`} 
-                      alt={category.name} 
-                    />
-                    {selectedCategory === category.name.toLowerCase() && (
-                      <div className="absolute inset-0 bg-[#e5c100]/10 rounded-full animate-pulse" />
-                    )}
+                  <div className="category-icon flex items-center justify-center h-7 w-7">
+                    <img src={category.icon} className="h-5 w-5" alt={category.name} />
                   </div>
-                  <span className={`text-xs font-medium whitespace-nowrap transition-all duration-200 ${
-                    selectedCategory === category.name.toLowerCase() ? 'font-semibold' : ''
-                  }`}>
-                    {category.name}
-                  </span>
+                  <span className="text-xs font-medium whitespace-nowrap">{category.name}</span>
                 </button>
               ))
             )}

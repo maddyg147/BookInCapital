@@ -41,29 +41,21 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-b border-gray-200 dark:border-gray-800 shadow-sm">
+    <header className="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
       <div className="max-w-[1440px] mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
           <div className="flex-shrink-0">
             <Link href="/">
-              <div className="flex items-center cursor-pointer group">
-                <img 
-                  src="/images/logo.png" 
-                  alt="Book In Capital Logo" 
-                  className="h-12 w-auto transform group-hover:scale-110 transition-all duration-300 group-hover:drop-shadow-lg" 
-                />
-                <span 
-                  className="ml-2 text-xl font-bold hidden sm:inline bg-gradient-to-r from-[#e5c100] to-[#d4af00] bg-clip-text text-transparent group-hover:from-[#d4af00] group-hover:to-[#e5c100] transition-all duration-300"
-                >
-                  Book In Capital
-                </span>
+              <div className="flex items-center cursor-pointer">
+                <img src="/images/logo.png" alt="Book In Capital Logo" className="h-12 w-auto" />
+                <span className="ml-2 text-xl font-bold hidden sm:inline" style={{ color: "#e5c100" }}>Book In Capital</span>
               </div>
             </Link>
           </div>
 
           {/* Search Bar (Desktop) - Centered */}
-          <div className="hidden md:block search-bar-wrapper transform transition-all duration-300 hover:scale-105">
+          <div className="hidden md:block search-bar-wrapper">
             <SearchBar />
           </div>
 
@@ -74,7 +66,7 @@ const Header = () => {
               variant="outline"
               size="sm"
               onClick={() => navigate("/admin?directAdmin=true")}
-              className="rounded-full font-semibold text-sm border-gray-300 hover:bg-gradient-to-r hover:from-[#e5c100] hover:to-[#d4af00] hover:text-white dark:border-gray-700 dark:hover:bg-gradient-to-r dark:hover:from-[#e5c100] dark:hover:to-[#d4af00] dark:hover:text-gray-900 flex items-center gap-1.5 transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
+              className="rounded-full font-semibold text-sm border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800 flex items-center gap-1.5"
             >
               <ShieldCheck className="h-4 w-4" style={{ color: "#e5c100" }} />
               <span style={{ color: "#e5c100" }}>Admin</span> Access
@@ -85,7 +77,7 @@ const Header = () => {
               variant="ghost"
               size="icon"
               onClick={() => setTheme(isDarkMode ? "light" : "dark")}
-              className="rounded-full transition-all duration-300 transform hover:scale-110 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="rounded-full"
             >
               {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
