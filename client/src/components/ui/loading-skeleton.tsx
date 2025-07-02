@@ -4,16 +4,20 @@ export const PropertyGridSkeleton = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {Array.from({ length: 12 }).map((_, index) => (
-        <div key={index} className="rounded-xl overflow-hidden">
-          <Skeleton className="aspect-[3/2] w-full" />
-          <div className="p-4 space-y-2">
+        <div key={index} className="rounded-xl overflow-hidden animate-pulse">
+          <div className="aspect-[3/2] w-full bg-gradient-to-br from-gray-200 via-gray-100 to-gray-200 dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 animate-shimmer" 
+               style={{
+                 backgroundSize: '200% 200%',
+                 animation: 'shimmer 2s ease-in-out infinite'
+               }} />
+          <div className="p-4 space-y-3">
             <div className="flex justify-between items-start">
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-4 w-10" />
+              <div className="h-5 w-3/4 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-md animate-pulse" />
+              <div className="h-4 w-10 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-md animate-pulse" />
             </div>
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-5 w-1/4" />
+            <div className="h-4 w-1/2 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-md animate-pulse" />
+            <div className="h-4 w-1/3 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-md animate-pulse" />
+            <div className="h-5 w-1/4 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-md animate-pulse" />
           </div>
         </div>
       ))}

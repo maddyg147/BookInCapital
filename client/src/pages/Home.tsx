@@ -148,7 +148,7 @@ const Home = () => {
               <div className="flex justify-center my-10">
                 <Button 
                   onClick={showMoreProperties} 
-                  className="bg-[#FF385C] hover:bg-[#E31C5F] text-white font-medium py-3 px-6 rounded-lg transition"
+                  className="bg-gradient-to-r from-[#FF385C] to-[#E31C5F] hover:from-[#E31C5F] hover:to-[#D1001F] text-white font-medium py-3 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                 >
                   Show more properties
                 </Button>

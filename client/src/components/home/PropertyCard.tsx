@@ -44,14 +44,14 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
           </button>
         </div>
 
-        <div className="p-4">
+        <div className="p-4 space-y-2">
           <div className="flex justify-between items-start">
-            <h3 className="font-semibold text-gray-700 dark:text-white">{property.title}</h3>
-            <div className="flex items-center">
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <h3 className="font-semibold text-gray-700 dark:text-white group-hover:text-[#FF385C] transition-colors duration-200">{property.title}</h3>
+            <div className="flex items-center opacity-80 group-hover:opacity-100 transition-opacity duration-200">
+              <svg className="h-4 w-4 text-yellow-400" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
               </svg>
-              <span className="ml-1 text-sm">{property.rating || '4.9'}</span>
+              <span className="ml-1 text-sm font-medium">{property.rating || '4.9'}</span>
             </div>
           </div>
           <div className="flex items-center mt-1">
@@ -72,9 +72,10 @@ const PropertyCard = ({ property, className }: PropertyCardProps) => {
               : (property.bedrooms > 1 ? 'Villa' : 'Apartment')
             } · {property.bedrooms} {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}
           </p>
-          <p className="mt-2">
-            <span className="font-semibold text-gray-700 dark:text-white">${property.price}</span> night
-          </p>
+          <div className="flex items-baseline space-x-1 pt-1">
+            <span className="font-semibold text-gray-700 dark:text-white text-lg">${property.price}</span>
+            <span className="text-gray-500 dark:text-gray-400 text-sm">night</span>
+          </div>
         </div>
     </Link>
   );
