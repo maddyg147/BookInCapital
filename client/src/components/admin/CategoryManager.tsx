@@ -64,23 +64,31 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
   });
 
   // Create/Update category mutation
-  const { mutate: saveCategory, isPending: isSaving } = useMutation({
+  const { mutate: saveCategory, isPending: isSaving } = useMutation<Category, Error, CategoryFormValues>({
     mutationFn: async (data: CategoryFormValues) => {
       const directAdminParam = directAdmin ? '?directAdmin=true' : '';
+      let response: Response;
       
       if (editingCategory) {
-        return apiRequest('PUT', `/api/categories/${editingCategory.id}${directAdminParam}`, {
+        response = await apiRequest('PUT', `/api/categories/${editingCategory.id}${directAdminParam}`, {
           name: data.name,
           icon: data.icon,
           active: data.active,
         });
       } else {
-        return apiRequest('POST', `/api/categories${directAdminParam}`, {
+        response = await apiRequest('POST', `/api/categories${directAdminParam}`, {
           name: data.name,
           icon: data.icon,
           active: data.active,
         });
       }
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to save category');
+      }
+      
+      return response.json();
     },
     onSuccess: async (data: Category) => {
       // Optimistically update the cache immediately
@@ -115,11 +123,18 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
   });
 
   // Delete category mutation
-  const { mutate: deleteCategory, isPending: isDeleting } = useMutation({
+  const { mutate: deleteCategory, isPending: isDeleting } = useMutation<void, Error, number>({
     mutationFn: async (id: number) => {
       const directAdminParam = directAdmin ? '?directAdmin=true' : '';
       console.log(`Attempting to delete category ${id}`);
-      return apiRequest('DELETE', `/api/categories/${id}${directAdminParam}`);
+      const response = await apiRequest('DELETE', `/api/categories/${id}${directAdminParam}`);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to delete category');
+      }
+      
+      return response.json();
     },
     onSuccess: async (data, variables) => {
       console.log(`Successfully deleted category ${variables}`);
@@ -136,13 +151,29 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
       });
       setDeleteConfirmId(null);
     },
-    onError: (error, variables) => {
+    onError: async (error, variables) => {
       console.error(`Failed to delete category ${variables}:`, error);
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to delete category",
-        variant: "destructive",
-      });
+      
+      // If it's a 404 error, the category was already deleted - update the cache
+      if (error instanceof Error && error.message.includes('404')) {
+        console.log(`Category ${variables} was already deleted, updating cache`);
+        queryClient.setQueryData(['/api/categories'], (oldData: Category[] | undefined) => {
+          if (!oldData) return oldData;
+          return oldData.filter(category => category.id !== variables);
+        });
+        await refetch();
+        toast({
+          title: "Category not found",
+          description: "This category was already deleted. Updated the list.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error instanceof Error ? error.message : "Failed to delete category",
+          variant: "destructive",
+        });
+      }
       setDeleteConfirmId(null);
     }
   });
