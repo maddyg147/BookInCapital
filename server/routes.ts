@@ -575,6 +575,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/categories/:id", async (req, res) => {
+    try {
+      // Special check for direct admin access
+      if (req.query.directAdmin === 'true') {
+        console.log("Using direct admin access for category update endpoint");
+        const categoryData = insertCategorySchema.partial().parse(req.body);
+        const category = await storage.updateCategory(parseInt(req.params.id), categoryData);
+        if (!category) {
+          return res.status(404).json({ message: "Category not found" });
+        }
+        return res.status(200).json(category);
+      }
+
+      // Regular admin check
+      if (!req.session.userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await storage.getUser(req.session.userId);
+      if (!user || !user.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const categoryData = insertCategorySchema.partial().parse(req.body);
+      const category = await storage.updateCategory(parseInt(req.params.id), categoryData);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.status(200).json(category);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors });
+      }
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.delete("/api/categories/:id", async (req, res) => {
+    try {
+      // Special check for direct admin access
+      if (req.query.directAdmin === 'true') {
+        console.log("Using direct admin access for category deletion endpoint");
+        const deleted = await storage.deleteCategory(parseInt(req.params.id));
+        if (!deleted) {
+          return res.status(404).json({ message: "Category not found" });
+        }
+        return res.status(200).json({ message: "Category deleted" });
+      }
+
+      // Regular admin check
+      if (!req.session.userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await storage.getUser(req.session.userId);
+      if (!user || !user.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const deleted = await storage.deleteCategory(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.status(200).json({ message: "Category deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
   // Reviews routes
   app.get("/api/properties/:id/reviews", async (req, res) => {
     try {

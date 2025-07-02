@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Save, InfoIcon, Mail, DollarSign, BellRing, Globe, Shield, Building, Briefcase } from 'lucide-react';
+import CategoryManager from './CategoryManager';
 
 // Define the settings schema
 const settingsSchema = z.object({
@@ -209,11 +210,12 @@ export default function AdminSettingsPanel({ directAdmin = false }: AdminSetting
         </div>
       ) : (
         <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid grid-cols-5 mb-6">
+          <TabsList className="grid grid-cols-6 mb-6">
             <TabsTrigger value="general">General</TabsTrigger>
             <TabsTrigger value="business">Business</TabsTrigger>
             <TabsTrigger value="booking">Booking</TabsTrigger>
             <TabsTrigger value="financial">Financial</TabsTrigger>
+            <TabsTrigger value="categories">Categories</TabsTrigger>
             <TabsTrigger value="integrations">Integrations</TabsTrigger>
           </TabsList>
           
@@ -503,6 +505,10 @@ export default function AdminSettingsPanel({ directAdmin = false }: AdminSetting
                     />
                   </CardContent>
                 </Card>
+              </TabsContent>
+              
+              <TabsContent value="categories">
+                <CategoryManager directAdmin={directAdmin} />
               </TabsContent>
               
               <TabsContent value="integrations">

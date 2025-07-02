@@ -1,9 +1,9 @@
 import { useState, useRef, ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { insertPropertySchema, Property } from '@shared/schema';
+import { insertPropertySchema, Property, Category } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
@@ -122,6 +122,12 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isEditing = !!property;
+
+  // Fetch categories for dropdown
+  const { data: categories } = useQuery<Category[]>({
+    queryKey: ['/api/categories'],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   // State for managing uploaded media and loading state
   const [uploadedImages, setUploadedImages] = useState<string[]>(property?.images || []);
@@ -555,6 +561,49 @@ const ListingForm = ({ property, onSuccess, directAdmin }: ListingFormProps) => 
                   {...field} 
                 />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="categories.0"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Category</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {categories?.filter(cat => cat.active).map((category) => (
+                    <SelectItem key={category.id} value={category.name}>
+                      <div className="flex items-center gap-2">
+                        {category.icon && (
+                          <img 
+                            src={category.icon} 
+                            alt={category.name} 
+                            className="w-4 h-4 object-contain"
+                          />
+                        )}
+                        {category.name}
+                      </div>
+                    </SelectItem>
+                  )) || 
+                  // Fallback to hardcoded categories if dynamic ones aren't loaded
+                  CATEGORY_OPTIONS.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                Choose the category that best describes your property.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
