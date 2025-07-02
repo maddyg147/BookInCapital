@@ -150,7 +150,11 @@ const PropertyMap = ({ property }: PropertyMapProps) => {
         </p>
         
         <a 
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.location)}`}
+          href={
+            property.latitude && property.longitude 
+              ? `https://www.google.com/maps/search/?api=1&query=${property.latitude},${property.longitude}`
+              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.location)}`
+          }
           target="_blank"
           rel="noopener noreferrer"
           className="text-sm font-medium text-primary dark:text-blue-400 hover:underline flex items-center"
