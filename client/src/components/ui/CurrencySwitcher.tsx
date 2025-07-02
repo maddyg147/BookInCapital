@@ -11,7 +11,7 @@ interface CurrencySwitcherProps {
 }
 
 export function CurrencySwitcher({ className, showExchangeInfo = false }: CurrencySwitcherProps) {
-  const { currency, setCurrency, isLoading, lastUpdated, refreshRates } = useCurrency();
+  const { currency, setCurrency, isLoading, lastUpdated, refreshRates, convertPrice } = useCurrency();
 
   const handleValueChange = (value: string) => {
     if (value === 'USD' || value === 'PKR') {
@@ -79,10 +79,15 @@ export function CurrencySwitcher({ className, showExchangeInfo = false }: Curren
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p className="text-xs">
-                Exchange rates last updated: {formatLastUpdated(lastUpdated)}
-              </p>
-              <p className="text-xs">Click to refresh</p>
+              <div className="space-y-1">
+                <p className="text-xs font-medium">
+                  1 USD = {convertPrice(1).toFixed(2)} PKR
+                </p>
+                <p className="text-xs text-gray-500">
+                  Last updated: {formatLastUpdated(lastUpdated)}
+                </p>
+                <p className="text-xs text-gray-400">Click to refresh</p>
+              </div>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

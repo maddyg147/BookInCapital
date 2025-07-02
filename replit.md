@@ -112,6 +112,18 @@ The application is configured for Replit deployment with:
   - Improved database queries with ordering
   - Added loading skeletons for better perceived performance
   - Reduced console.log statements to minimize performance overhead
+- July 2, 2025. Interactive map location picker implemented:
+  - Added LocationPicker component with clickable map for property creation/editing
+  - Integrated OpenStreetMap with Leaflet for location selection
+  - Added search functionality and popular location quick-select
+  - Updated both listing forms to use interactive map instead of text inputs
+  - Fixed Google Maps link to use precise coordinates when available
+- July 2, 2025. Real-time currency exchange rates implemented:
+  - Connected USD/PKR switcher to live exchange rate APIs
+  - Added multiple API fallbacks for reliability (exchangerate-api.com, fxratesapi.com, open.er-api.com)
+  - Enhanced currency switcher with current rate display and refresh functionality
+  - Automatic rate updates every 4 hours with manual refresh option
+  - Improved rate caching with localStorage backup
 
 ## User Preferences
 

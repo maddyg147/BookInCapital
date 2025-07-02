@@ -6,7 +6,7 @@ export type Currency = 'USD' | 'PKR';
 // Default fallback exchange rates in case API is unavailable
 const DEFAULT_EXCHANGE_RATES = {
   USD: 1,
-  PKR: 278.25 // Fallback rate if API fetch fails
+  PKR: 279.85 // Updated fallback rate (January 2025)
 };
 
 interface CurrencyContextType {
@@ -27,35 +27,76 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  // Fetch latest exchange rates from ExchangeRate-Host API (free, no API key required)
+  // Fetch latest exchange rates from multiple APIs for reliability
   const fetchExchangeRates = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch('https://api.exchangerate.host/latest?base=USD&symbols=PKR');
       
-      if (!response.ok) {
-        throw new Error('Failed to fetch exchange rates');
+      // Try multiple APIs for better reliability
+      const apis = [
+        'https://api.exchangerate-api.com/v4/latest/USD',
+        'https://api.fxratesapi.com/latest?base=USD&symbols=PKR',
+        'https://open.er-api.com/v6/latest/USD'
+      ];
+      
+      let success = false;
+      
+      for (const apiUrl of apis) {
+        try {
+          console.log(`Trying exchange rate API: ${apiUrl}`);
+          const response = await fetch(apiUrl);
+          
+          if (!response.ok) {
+            console.log(`API ${apiUrl} failed with status: ${response.status}`);
+            continue;
+          }
+          
+          const data = await response.json();
+          console.log(`API ${apiUrl} response:`, data);
+          
+          // Handle different API response formats
+          let pkrRate;
+          if (data.rates && data.rates.PKR) {
+            pkrRate = data.rates.PKR;
+          } else if (data.conversion_rates && data.conversion_rates.PKR) {
+            pkrRate = data.conversion_rates.PKR;
+          } else {
+            console.log(`No PKR rate found in response from ${apiUrl}`);
+            continue;
+          }
+          
+          // Update exchange rates with API data
+          setExchangeRates({
+            USD: 1,
+            PKR: pkrRate
+          });
+          
+          // Set last updated timestamp
+          setLastUpdated(new Date());
+          
+          // Store in localStorage with timestamp for future sessions
+          localStorage.setItem('exchangeRates', JSON.stringify({
+            rates: {
+              USD: 1,
+              PKR: pkrRate
+            },
+            timestamp: new Date().toISOString(),
+            source: apiUrl
+          }));
+          
+          console.log(`Successfully fetched exchange rate: 1 USD = ${pkrRate} PKR from ${apiUrl}`);
+          success = true;
+          break;
+          
+        } catch (apiError) {
+          console.log(`API ${apiUrl} error:`, apiError);
+          continue;
+        }
       }
       
-      const data = await response.json();
-      
-      // Update exchange rates with API data
-      setExchangeRates({
-        USD: 1,
-        PKR: data.rates.PKR
-      });
-      
-      // Set last updated timestamp
-      setLastUpdated(new Date());
-      
-      // Store in localStorage with timestamp for future sessions
-      localStorage.setItem('exchangeRates', JSON.stringify({
-        rates: {
-          USD: 1,
-          PKR: data.rates.PKR
-        },
-        timestamp: new Date().toISOString()
-      }));
+      if (!success) {
+        throw new Error('All exchange rate APIs failed');
+      }
       
     } catch (error) {
       console.error('Error fetching exchange rates:', error);
@@ -63,9 +104,14 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       // Try to load from localStorage if available
       const storedRates = localStorage.getItem('exchangeRates');
       if (storedRates) {
-        const parsedRates = JSON.parse(storedRates);
-        setExchangeRates(parsedRates.rates);
-        setLastUpdated(new Date(parsedRates.timestamp));
+        try {
+          const parsedRates = JSON.parse(storedRates);
+          setExchangeRates(parsedRates.rates);
+          setLastUpdated(new Date(parsedRates.timestamp));
+          console.log('Loaded exchange rates from localStorage:', parsedRates.rates);
+        } catch (parseError) {
+          console.error('Error parsing stored rates:', parseError);
+        }
       }
     } finally {
       setIsLoading(false);
@@ -85,8 +131,8 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     // Then fetch latest rates from API
     fetchExchangeRates();
     
-    // Set up a timer to refresh rates once every 24 hours
-    const refreshInterval = setInterval(fetchExchangeRates, 24 * 60 * 60 * 1000);
+    // Set up a timer to refresh rates every 4 hours for real-time accuracy
+    const refreshInterval = setInterval(fetchExchangeRates, 4 * 60 * 60 * 1000);
     
     return () => clearInterval(refreshInterval);
   }, []);
