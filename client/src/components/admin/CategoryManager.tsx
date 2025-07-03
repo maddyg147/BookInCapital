@@ -55,9 +55,9 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch categories with minimal caching for real-time updates
+  // Fetch categories with no caching for real-time updates
   const { data: categories, isLoading, error, refetch } = useQuery<Category[]>({
-    queryKey: ['/api/categories'],
+    queryKey: ['/api/categories', Date.now()], // Force fresh query every time
     staleTime: 0,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
@@ -139,12 +139,19 @@ export default function CategoryManager({ directAdmin = false }: CategoryManager
     onSuccess: async (data, variables) => {
       console.log(`Successfully deleted category ${variables}`);
       setDeleteConfirmId(null);
+      
+      // Clear ALL React Query cache to ensure fresh data
+      queryClient.clear();
+      
       toast({
         title: "Category deleted",
-        description: "Category has been removed successfully.",
+        description: "Category removed successfully. Refreshing...",
       });
-      // Force a complete page refresh to ensure data consistency
-      window.location.reload();
+      
+      // Force immediate refresh after a short delay
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
     },
     onError: async (error, variables) => {
       console.error(`Failed to delete category ${variables}:`, error);
