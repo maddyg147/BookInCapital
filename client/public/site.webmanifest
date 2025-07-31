@@ -1,0 +1,21 @@
+{
+  "name": "Book In Capital",
+  "short_name": "BookInCapital",
+  "description": "Premier vacation rentals in the capital city",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#FFD700",
+  "background_color": "#000000"
+}

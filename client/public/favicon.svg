@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#000000"/>
+  <g transform="translate(256,256)">
+    <!-- Golden gradient definition -->
+    <defs>
+      <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+        <stop offset="50%" style="stop-color:#FFA500;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#FF8C00;stop-opacity:1" />
+      </linearGradient>
+    </defs>
+    
+    <!-- Building skyline -->
+    <g fill="url(#goldGradient)" transform="scale(0.8)">
+      <!-- Main tall building -->
+      <rect x="-20" y="-120" width="40" height="180" rx="2"/>
+      <!-- Building windows -->
+      <rect x="-15" y="-110" width="8" height="6" fill="#000"/>
+      <rect x="-15" y="-95" width="8" height="6" fill="#000"/>
+      <rect x="-15" y="-80" width="8" height="6" fill="#000"/>
+      <rect x="-15" y="-65" width="8" height="6" fill="#000"/>
+      <rect x="-15" y="-50" width="8" height="6" fill="#000"/>
+      <rect x="7" y="-110" width="8" height="6" fill="#000"/>
+      <rect x="7" y="-95" width="8" height="6" fill="#000"/>
+      <rect x="7" y="-80" width="8" height="6" fill="#000"/>
+      <rect x="7" y="-65" width="8" height="6" fill="#000"/>
+      <rect x="7" y="-50" width="8" height="6" fill="#000"/>
+      
+      <!-- Left building -->
+      <rect x="-70" y="-80" width="30" height="140" rx="2"/>
+      <!-- Left building windows -->
+      <rect x="-65" y="-70" width="6" height="5" fill="#000"/>
+      <rect x="-65" y="-58" width="6" height="5" fill="#000"/>
+      <rect x="-65" y="-46" width="6" height="5" fill="#000"/>
+      <rect x="-55" y="-70" width="6" height="5" fill="#000"/>
+      <rect x="-55" y="-58" width="6" height="5" fill="#000"/>
+      <rect x="-55" y="-46" width="6" height="5" fill="#000"/>
+      
+      <!-- Right building -->
+      <rect x="40" y="-90" width="35" height="150" rx="2"/>
+      <!-- Right building windows -->
+      <rect x="45" y="-80" width="7" height="5" fill="#000"/>
+      <rect x="45" y="-68" width="7" height="5" fill="#000"/>
+      <rect x="45" y="-56" width="7" height="5" fill="#000"/>
+      <rect x="45" y="-44" width="7" height="5" fill="#000"/>
+      <rect x="58" y="-80" width="7" height="5" fill="#000"/>
+      <rect x="58" y="-68" width="7" height="5" fill="#000"/>
+      <rect x="58" y="-56" width="7" height="5" fill="#000"/>
+      <rect x="58" y="-44" width="7" height="5" fill="#000"/>
+      
+      <!-- Curved base -->
+      <path d="M -80 60 Q -40 40, 0 50 Q 40 40, 80 60 L 80 80 L -80 80 Z" fill="url(#goldGradient)"/>
+      
+      <!-- Tower/spire -->
+      <polygon points="85,50 88,35 92,50" fill="url(#goldGradient)"/>
+    </g>
+  </g>
+</svg>
