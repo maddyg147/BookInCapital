@@ -1,16 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Property } from '@shared/schema';
+import HeroSection from '@/components/home/HeroSection';
 import CategoryFilter from '@/components/home/CategoryFilter';
 import PropertyCard, { PropertyCardSkeleton } from '@/components/home/PropertyCard';
+import FiltersPanel, { FilterState } from '@/components/home/FiltersPanel';
 import { PropertyGridSkeleton } from '@/components/ui/loading-skeleton';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X, SlidersHorizontal } from 'lucide-react';
 import { useSearch } from '@/context/SearchContext';
 
 const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(12); // Number of properties to display initially
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [showFilters, setShowFilters] = useState(false);
+  const [activeFilters, setActiveFilters] = useState<FilterState | null>(null);
   const { location, checkIn, checkOut, guests } = useSearch();
 
   const { data: properties, isLoading, error } = useQuery<Property[]>({
@@ -18,23 +22,52 @@ const Home = () => {
     staleTime: 2 * 60 * 1000, // 2 minutes cache for home page
   });
 
-  // Apply all filters: category, location, dates, and guests
+  const handleApplyFilters = (filters: FilterState) => {
+    setActiveFilters(filters);
+  };
+
+  // Apply all filters: category, location, dates, guests, and advanced filters
   const filteredProperties = properties ? properties.filter(property => {
-    // Filter by category if selected
     const matchesCategory = !selectedCategory || 
       (property.categories?.some(cat => 
         cat.toLowerCase() === selectedCategory.toLowerCase()
       ));
     
-    // Filter by location if specified
     const matchesLocation = location === 'Anywhere' || 
       property.location.toLowerCase().includes(location.toLowerCase());
     
-    // Filter by capacity (guests)
     const matchesGuests = property.maxGuests >= guests;
     
-    // For date filtering, we would need booking data to check availability
-    // For now, we'll just filter by the other criteria
+    // Advanced filters
+    if (activeFilters) {
+      const matchesPrice = property.price >= activeFilters.priceRange[0] && 
+                          property.price <= activeFilters.priceRange[1];
+      
+      const matchesBedrooms = activeFilters.bedrooms === null || 
+                             property.bedrooms >= activeFilters.bedrooms;
+      
+      const matchesBathrooms = activeFilters.bathrooms === null || 
+                              property.bathrooms >= activeFilters.bathrooms;
+      
+      const matchesPropertyType = activeFilters.propertyTypes.length === 0 ||
+                                 activeFilters.propertyTypes.includes(property.propertyType?.toLowerCase() || '');
+      
+      // Check amenities filter
+      const matchesAmenities = activeFilters.amenities.length === 0 ||
+                              activeFilters.amenities.every(amenity => 
+                                property.amenities?.some(a => 
+                                  a.toLowerCase().includes(amenity.toLowerCase())
+                                )
+                              );
+      
+      // Check instant book filter (if property has instantBook field, use it; otherwise assume true)
+      const matchesInstantBook = !activeFilters.instantBook || 
+                                (property as any).instantBook !== false;
+      
+      if (!matchesPrice || !matchesBedrooms || !matchesBathrooms || !matchesPropertyType || !matchesAmenities || !matchesInstantBook) {
+        return false;
+      }
+    }
     
     return matchesCategory && matchesLocation && matchesGuests;
   }) : [];
@@ -103,12 +136,37 @@ const Home = () => {
 
   return (
     <div className="min-h-screen">
+      <HeroSection />
+      
       <CategoryFilter
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
 
       <div className="max-w-[1440px] mx-auto px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              {selectedCategory 
+                ? `${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Properties`
+                : 'Explore All Properties'
+              }
+            </h2>
+            <p className="text-gray-500 dark:text-gray-400 mt-1">
+              {filteredProperties?.length || 0} properties available
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2"
+            onClick={() => setShowFilters(!showFilters)}
+            data-testid="btn-toggle-filters"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            Filters
+          </Button>
+        </div>
+
         {searchSummary}
         {error ? (
           <div className="text-center py-12">
@@ -143,12 +201,12 @@ const Home = () => {
               )}
             </div>
 
-            {/* Show more button if there are more properties to display */}
             {filteredProperties && visibleCount < filteredProperties.length && (
               <div className="flex justify-center my-10">
                 <Button 
                   onClick={showMoreProperties} 
-                  className="bg-[#FF385C] hover:bg-[#E31C5F] text-white font-medium py-3 px-6 rounded-lg transition"
+                  className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:via-orange-600 hover:to-rose-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all"
+                  data-testid="btn-show-more"
                 >
                   Show more properties
                 </Button>
@@ -157,6 +215,12 @@ const Home = () => {
           </>
         )}
       </div>
+
+      <FiltersPanel 
+        isOpen={showFilters}
+        onClose={() => setShowFilters(false)}
+        onApplyFilters={handleApplyFilters}
+      />
     </div>
   );
 };
