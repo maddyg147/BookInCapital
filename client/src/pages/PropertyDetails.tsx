@@ -19,7 +19,7 @@ const PropertyDetails = () => {
   const [isFavorite, setIsFavorite] = useState(false);
 
   const { data: property, isLoading, error, refetch } = useQuery<Property>({
-    queryKey: ['/api/properties', propertyId],
+    queryKey: [`/api/properties/${propertyId}`],
     enabled: !isNaN(propertyId),
     staleTime: 0,
     gcTime: 1000,

@@ -43,7 +43,8 @@ const BookingForm = ({ property }: BookingFormProps) => {
   const [showGuestInfoModal, setShowGuestInfoModal] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingDetails, setBookingDetails] = useState<any>(null);
-  const [dateSelectionMode, setDateSelectionMode] = useState<'checkIn' | 'checkOut'>('checkIn');
+  const [checkInOpen, setCheckInOpen] = useState(false);
+  const [checkOutOpen, setCheckOutOpen] = useState(false);
   const { isAuthenticated, setShowAuthModal } = useAuth();
   const { formatPrice, convertPrice } = useCurrency();
   const { toast } = useToast();
@@ -86,34 +87,26 @@ const BookingForm = ({ property }: BookingFormProps) => {
       // either via metadata or by extending the booking schema
       console.log("Creating booking with guest info:", guestInfo);
       
-      // For direct admin testing purposes:
-      // Adding &directAdmin=true to allow testing without real authentication
-      const url = "/api/bookings?directAdmin=true";
-      const response = await fetch(url, {
+      const bookingData = {
+        propertyId: property.id,
+        userId: 1,
+        checkIn: format(checkIn, 'yyyy-MM-dd'),
+        checkOut: format(checkOut, 'yyyy-MM-dd'),
+        guests,
+        totalPrice: totalPrice,
+        contactInfo: {
+          name: guestInfo.name,
+          email: guestInfo.email,
+          phone: guestInfo.phone,
+          country: guestInfo.country,
+          specialRequests: guestInfo.specialRequests || ""
+        }
+      };
+      
+      return await apiRequest('/api/bookings?directAdmin=true', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          propertyId: property.id,
-          userId: 1, // Admin user for testing
-          checkIn: format(checkIn, 'yyyy-MM-dd'),
-          checkOut: format(checkOut, 'yyyy-MM-dd'),
-          guests,
-          totalPrice: totalPrice,
-          contactInfo: {
-            name: guestInfo.name,
-            email: guestInfo.email,
-            phone: guestInfo.phone,
-            country: guestInfo.country,
-            specialRequests: guestInfo.specialRequests || ""
-          }
-        })
+        body: JSON.stringify(bookingData)
       });
-      
-      if (!response.ok) {
-        throw new Error('Failed to create booking');
-      }
-      
-      return response.json();
     },
     onSuccess: (data, variables) => {
       // Store booking details for confirmation
@@ -186,12 +179,11 @@ const BookingForm = ({ property }: BookingFormProps) => {
         <div className="border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden mb-4">
           <div className="flex">
             <div className="w-1/2 p-3 border-r border-gray-300 dark:border-gray-700">
-              <Popover>
+              <Popover open={checkInOpen} onOpenChange={setCheckInOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
                     className="w-full flex justify-between p-0 h-auto font-normal"
-                    onClick={() => setDateSelectionMode('checkIn')}
                   >
                     <div>
                       <label className="block text-xs font-medium text-gray-500 dark:text-gray-300 mb-1 text-left">CHECK-IN</label>
@@ -209,51 +201,10 @@ const BookingForm = ({ property }: BookingFormProps) => {
                     onSelect={(date) => {
                       if (date) {
                         setCheckIn(date);
-                        
-                        // Always set a default check-out date (5 days from check-in)
                         const defaultCheckout = addDays(date, 5);
                         setCheckOut(defaultCheckout);
-                        
-                        // Automatically switch to check-out selection after selecting check-in
-                        setDateSelectionMode('checkOut');
-                        
-                        // Force close any open popovers
-                        document.body.click();
-                        
-                        // First approach: use DOM manipulation to force-close popovers
-                        const radixPoppers = document.querySelectorAll('[data-radix-popper-content-wrapper]');
-                        radixPoppers.forEach(popper => {
-                          if (popper instanceof HTMLElement) {
-                            popper.style.display = 'none';
-                            popper.style.visibility = 'hidden';
-                          }
-                        });
-                        
-                        // Second approach: click any close buttons
-                        const closeButtons = document.querySelectorAll('[data-state="open"] [aria-label="Close"]');
-                        closeButtons.forEach(button => {
-                          if (button instanceof HTMLElement) {
-                            button.click();
-                          }
-                        });
-                        
-                        // Third approach: use escape key to close dialogs
-                        document.dispatchEvent(new KeyboardEvent('keydown', {
-                          key: 'Escape',
-                          code: 'Escape',
-                          keyCode: 27,
-                          which: 27,
-                          bubbles: true
-                        }));
-                        
-                        // Add a small delay before showing the checkout popover
-                        setTimeout(() => {
-                          // Find and click the checkout button to open its popover
-                          const checkoutButton = document.querySelector('[aria-label="CHECKOUT"]') as HTMLElement;
-                          if (checkoutButton) {
-                            checkoutButton.click();
-                          }
-                        }, 200);
+                        setCheckInOpen(false);
+                        setTimeout(() => setCheckOutOpen(true), 100);
                       }
                     }}
                     disabled={(date) => date < new Date()}
@@ -263,24 +214,21 @@ const BookingForm = ({ property }: BookingFormProps) => {
               </Popover>
             </div>
             <div className="w-1/2 p-3">
-              <Popover>
+              <Popover open={checkOutOpen} onOpenChange={(open) => {
+                if (open && !checkIn) {
+                  toast({
+                    title: "Select check-in date first",
+                    description: "Please select a check-in date before selecting check-out",
+                  });
+                  setCheckInOpen(true);
+                } else {
+                  setCheckOutOpen(open);
+                }
+              }}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
-                    aria-label="CHECKOUT"
                     className="w-full flex justify-between p-0 h-auto font-normal"
-                    onClick={() => {
-                      if (checkIn) {
-                        setDateSelectionMode('checkOut');
-                      } else {
-                        // If no check-in date is selected, first prompt for check-in
-                        toast({
-                          title: "Select check-in date first",
-                          description: "Please select a check-in date before selecting check-out",
-                        });
-                        setDateSelectionMode('checkIn');
-                      }
-                    }}
                   >
                     <div>
                       <label className="block text-xs font-medium text-gray-500 dark:text-gray-300 mb-1 text-left">CHECKOUT</label>
@@ -298,50 +246,7 @@ const BookingForm = ({ property }: BookingFormProps) => {
                     onSelect={(date) => {
                       if (date) {
                         setCheckOut(date);
-                        
-                        // Force close any open popovers
-                        document.body.click();
-                        
-                        // First approach: use DOM manipulation to force-close popovers
-                        const radixPoppers = document.querySelectorAll('[data-radix-popper-content-wrapper]');
-                        radixPoppers.forEach(popper => {
-                          if (popper instanceof HTMLElement) {
-                            popper.style.display = 'none';
-                            popper.style.visibility = 'hidden';
-                          }
-                        });
-                        
-                        // Second approach: click any close buttons
-                        const closeButtons = document.querySelectorAll('[data-state="open"] [aria-label="Close"]');
-                        closeButtons.forEach(button => {
-                          if (button instanceof HTMLElement) {
-                            button.click();
-                          }
-                        });
-                        
-                        // Third approach: use escape key to close dialogs
-                        document.dispatchEvent(new KeyboardEvent('keydown', {
-                          key: 'Escape',
-                          code: 'Escape',
-                          keyCode: 27,
-                          which: 27,
-                          bubbles: true
-                        }));
-                        
-                        // Add a small delay before highlighting the guest selection area
-                        setTimeout(() => {
-                          // Find the guest select container
-                          const guestSelect = document.querySelector('[data-testid="guest-select"]') as HTMLElement;
-                          if (guestSelect) {
-                            // Add a visual highlight to draw attention
-                            guestSelect.classList.add('ring-2', 'ring-primary', 'transition-all', 'rounded-md');
-                            
-                            // Remove the highlight after a short delay
-                            setTimeout(() => {
-                              guestSelect.classList.remove('ring-2', 'ring-primary', 'rounded-md');
-                            }, 1500);
-                          }
-                        }, 200);
+                        setCheckOutOpen(false);
                       }
                     }}
                     disabled={(date) => !checkIn || date <= checkIn}
