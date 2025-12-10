@@ -8,12 +8,13 @@ import { Progress } from '@/components/ui/progress';
 import { 
   Building, Calendar, DollarSign, Users, TrendingUp, TrendingDown, 
   Plus, Download, Bell, Clock, Star, ArrowUpRight, ArrowDownRight,
-  CheckCircle, XCircle, AlertCircle, Eye, Home
+  CheckCircle, XCircle, AlertCircle, Eye, Home, Sparkles, BarChart3,
+  Activity, Zap, Target, Award
 } from 'lucide-react';
 import { Booking, Property, Review } from '@shared/schema';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, BarChart, Bar, Legend
+  PieChart, Pie, Cell, AreaChart, Area, Legend
 } from 'recharts';
 import { format, subDays, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
 import { useState, useMemo } from 'react';
@@ -28,7 +29,14 @@ interface Stats {
   cancelledBookings: number;
 }
 
-const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#6366f1'];
+const CHART_COLORS = {
+  primary: '#6366f1',
+  success: '#10b981',
+  warning: '#f59e0b',
+  danger: '#ef4444',
+  purple: '#8b5cf6',
+  cyan: '#06b6d4',
+};
 
 const Dashboard = () => {
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
@@ -133,9 +141,9 @@ const Dashboard = () => {
   }, [bookings, dateRange]);
 
   const statusChartData = useMemo(() => [
-    { name: 'Confirmed', value: stats.confirmedBookings, color: '#10b981' },
-    { name: 'Pending', value: stats.pendingBookings, color: '#f59e0b' },
-    { name: 'Cancelled', value: stats.cancelledBookings, color: '#ef4444' },
+    { name: 'Confirmed', value: stats.confirmedBookings, color: CHART_COLORS.success },
+    { name: 'Pending', value: stats.pendingBookings, color: CHART_COLORS.warning },
+    { name: 'Cancelled', value: stats.cancelledBookings, color: CHART_COLORS.danger },
   ].filter(d => d.value > 0), [stats]);
 
   const topProperties = useMemo(() => {
@@ -167,7 +175,7 @@ const Dashboard = () => {
     
     return [...bookings]
       .sort((a, b) => new Date(b.checkIn).getTime() - new Date(a.checkIn).getTime())
-      .slice(0, 8)
+      .slice(0, 6)
       .map(booking => {
         const contact = booking.contactInfo as { name?: string } | null;
         return {
@@ -188,360 +196,490 @@ const Dashboard = () => {
     return Math.min(100, Math.round((activeBookings / properties.length) * 100));
   }, [properties, bookings]);
 
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-4">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">{label}</p>
+          {payload.map((entry: any, index: number) => (
+            <div key={index} className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
+              <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                {entry.name}: {entry.name.includes('Revenue') ? `$${entry.value.toLocaleString()}` : entry.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold" data-testid="dashboard-title">Dashboard Overview</h1>
-          <p className="text-muted-foreground">Monitor your property business performance</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Select value={dateRange} onValueChange={(v: '7d' | '30d' | '90d' | 'all') => setDateRange(v)}>
-            <SelectTrigger className="w-[140px]" data-testid="date-range-filter">
-              <SelectValue placeholder="Date range" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="7d">Last 7 days</SelectItem>
-              <SelectItem value="30d">Last 30 days</SelectItem>
-              <SelectItem value="90d">Last 90 days</SelectItem>
-              <SelectItem value="all">All time</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <Link href="/admin/listings/new">
-          <Button data-testid="button-add-property">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Property
-          </Button>
-        </Link>
-        <Link href="/admin/bookings">
-          <Button variant="outline" data-testid="button-view-bookings">
-            <Calendar className="h-4 w-4 mr-2" />
-            View Bookings
-          </Button>
-        </Link>
-        {stats.pendingBookings > 0 && (
-          <Badge variant="destructive" className="flex items-center gap-1 py-2 px-3">
-            <Bell className="h-4 w-4" />
-            {stats.pendingBookings} pending approval
-          </Badge>
-        )}
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card data-testid="stat-card-properties">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Properties</CardTitle>
-            <Building className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.totalProperties}</div>
-                <p className="text-xs text-muted-foreground mt-1">Active listings</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card data-testid="stat-card-bookings">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Bookings</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.totalBookings}</div>
-                {bookingsChange && (
-                  <div className={`flex items-center text-xs mt-1 ${Number(bookingsChange) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {Number(bookingsChange) >= 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
-                    {Math.abs(Number(bookingsChange))}% vs previous period
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+      <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+        
+        {/* Hero Section with Glassmorphism */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 p-8 lg:p-10">
+          {/* Background decorative elements */}
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400/20 rounded-full blur-3xl" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-br from-white/5 to-transparent" />
+          </div>
+          
+          <div className="relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white/20 backdrop-blur-sm rounded-xl">
+                    <Sparkles className="h-6 w-6 text-white" />
                   </div>
+                  <span className="text-white/80 text-sm font-medium uppercase tracking-wider">Performance Dashboard</span>
+                </div>
+                <h1 className="text-3xl lg:text-4xl font-bold text-white tracking-tight" data-testid="dashboard-title">
+                  Welcome back, Admin
+                </h1>
+                <p className="text-white/70 text-lg max-w-xl">
+                  Here's what's happening with your properties today.
+                </p>
+              </div>
+              
+              <div className="flex flex-wrap items-center gap-3">
+                <Select value={dateRange} onValueChange={(v: '7d' | '30d' | '90d' | 'all') => setDateRange(v)}>
+                  <SelectTrigger className="w-[160px] bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20 transition-colors" data-testid="date-range-filter">
+                    <SelectValue placeholder="Date range" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="7d">Last 7 days</SelectItem>
+                    <SelectItem value="30d">Last 30 days</SelectItem>
+                    <SelectItem value="90d">Last 90 days</SelectItem>
+                    <SelectItem value="all">All time</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                {stats.pendingBookings > 0 && (
+                  <Badge className="bg-amber-500/90 hover:bg-amber-500 text-white border-0 py-2 px-4 shadow-lg shadow-amber-500/25">
+                    <Bell className="h-4 w-4 mr-2 animate-pulse" />
+                    {stats.pendingBookings} pending
+                  </Badge>
                 )}
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card data-testid="stat-card-revenue">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold">${stats.totalRevenue.toLocaleString()}</div>
-                {revenueChange && (
-                  <div className={`flex items-center text-xs mt-1 ${Number(revenueChange) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {Number(revenueChange) >= 0 ? <ArrowUpRight className="h-3 w-3 mr-1" /> : <ArrowDownRight className="h-3 w-3 mr-1" />}
-                    {Math.abs(Number(revenueChange))}% vs previous period
-                  </div>
-                )}
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card data-testid="stat-card-occupancy">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Occupancy Rate</CardTitle>
-            <Home className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{occupancyRate}%</div>
-                <Progress value={occupancyRate} className="mt-2 h-2" />
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2" data-testid="chart-revenue-trend">
-          <CardHeader>
-            <CardTitle>Revenue Trend</CardTitle>
-            <CardDescription>Revenue and bookings over time</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-[300px] w-full" />
-            ) : revenueChartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={revenueChartData}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" className="text-xs" tick={{ fill: 'currentColor' }} />
-                  <YAxis className="text-xs" tick={{ fill: 'currentColor' }} />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
-                    }} 
-                  />
-                  <Legend />
-                  <Line 
-                    type="monotone" 
-                    dataKey="revenue" 
-                    stroke="#10b981" 
-                    strokeWidth={2}
-                    name="Revenue ($)"
-                    dot={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="bookings" 
-                    stroke="#6366f1" 
-                    strokeWidth={2}
-                    name="Bookings"
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-[300px] flex items-center justify-center text-muted-foreground">
-                No booking data available
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card data-testid="chart-booking-status">
-          <CardHeader>
-            <CardTitle>Booking Status</CardTitle>
-            <CardDescription>Distribution by status</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-[250px] w-full" />
-            ) : statusChartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={statusChartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={5}
-                    dataKey="value"
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  >
-                    {statusChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-[250px] flex items-center justify-center text-muted-foreground">
-                No bookings yet
-              </div>
-            )}
-            <div className="flex justify-center gap-4 mt-4">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-                <span className="text-sm">Confirmed</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-amber-500" />
-                <span className="text-sm">Pending</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <span className="text-sm">Cancelled</span>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card data-testid="recent-activity">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              Recent Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            {/* Hero Stats Row */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 hover:bg-white/15 transition-all duration-300">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-emerald-500/20 rounded-lg">
+                    <DollarSign className="h-5 w-5 text-emerald-300" />
+                  </div>
+                  <span className="text-white/70 text-sm font-medium">Revenue</span>
+                </div>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-24 bg-white/20" />
+                ) : (
+                  <>
+                    <p className="text-2xl lg:text-3xl font-bold text-white tabular-nums">
+                      ${stats.totalRevenue.toLocaleString()}
+                    </p>
+                    {revenueChange && (
+                      <div className={`flex items-center mt-2 text-sm ${Number(revenueChange) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                        {Number(revenueChange) >= 0 ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
+                        {Math.abs(Number(revenueChange))}% vs last period
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 hover:bg-white/15 transition-all duration-300">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-blue-500/20 rounded-lg">
+                    <Calendar className="h-5 w-5 text-blue-300" />
+                  </div>
+                  <span className="text-white/70 text-sm font-medium">Bookings</span>
+                </div>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-16 bg-white/20" />
+                ) : (
+                  <>
+                    <p className="text-2xl lg:text-3xl font-bold text-white tabular-nums">{stats.totalBookings}</p>
+                    {bookingsChange && (
+                      <div className={`flex items-center mt-2 text-sm ${Number(bookingsChange) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                        {Number(bookingsChange) >= 0 ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
+                        {Math.abs(Number(bookingsChange))}% vs last period
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 hover:bg-white/15 transition-all duration-300">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-violet-500/20 rounded-lg">
+                    <Building className="h-5 w-5 text-violet-300" />
+                  </div>
+                  <span className="text-white/70 text-sm font-medium">Properties</span>
+                </div>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-16 bg-white/20" />
+                ) : (
+                  <>
+                    <p className="text-2xl lg:text-3xl font-bold text-white tabular-nums">{stats.totalProperties}</p>
+                    <p className="text-white/50 text-sm mt-2">Active listings</p>
+                  </>
+                )}
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 hover:bg-white/15 transition-all duration-300">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-cyan-500/20 rounded-lg">
+                    <Target className="h-5 w-5 text-cyan-300" />
+                  </div>
+                  <span className="text-white/70 text-sm font-medium">Occupancy</span>
+                </div>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-16 bg-white/20" />
+                ) : (
+                  <>
+                    <p className="text-2xl lg:text-3xl font-bold text-white tabular-nums">{occupancyRate}%</p>
+                    <div className="mt-3">
+                      <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-500"
+                          style={{ width: `${occupancyRate}%` }}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/listings/new">
+            <Button className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-0.5" data-testid="button-add-property">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Property
+            </Button>
+          </Link>
+          <Link href="/admin/bookings">
+            <Button variant="outline" className="border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 hover:-translate-y-0.5" data-testid="button-view-bookings">
+              <Calendar className="h-4 w-4 mr-2" />
+              View All Bookings
+            </Button>
+          </Link>
+        </div>
+
+        {/* Charts Section */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Revenue Chart */}
+          <div className="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-shadow duration-300" data-testid="chart-revenue-trend">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-indigo-500" />
+                  Revenue Trend
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Revenue and bookings over time</p>
+              </div>
+            </div>
+            
+            {isLoading ? (
+              <Skeleton className="h-[280px] w-full rounded-xl" />
+            ) : revenueChartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <AreaChart data={revenueChartData}>
+                  <defs>
+                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={CHART_COLORS.success} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={CHART_COLORS.success} stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="bookingsGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" className="dark:stroke-gray-700" vertical={false} />
+                  <XAxis 
+                    dataKey="date" 
+                    tick={{ fill: '#6b7280', fontSize: 12 }} 
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis 
+                    tick={{ fill: '#6b7280', fontSize: 12 }} 
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(value) => `$${value >= 1000 ? `${(value/1000).toFixed(0)}k` : value}`}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area 
+                    type="monotone" 
+                    dataKey="revenue" 
+                    stroke={CHART_COLORS.success} 
+                    strokeWidth={2.5}
+                    fill="url(#revenueGradient)"
+                    name="Revenue"
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="bookings" 
+                    stroke={CHART_COLORS.primary} 
+                    strokeWidth={2.5}
+                    fill="url(#bookingsGradient)"
+                    name="Bookings"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-[280px] flex flex-col items-center justify-center text-gray-400">
+                <BarChart3 className="h-12 w-12 mb-3 opacity-50" />
+                <p>No booking data available</p>
+              </div>
+            )}
+          </div>
+
+          {/* Status Pie Chart */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-shadow duration-300" data-testid="chart-booking-status">
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Activity className="h-5 w-5 text-violet-500" />
+                Booking Status
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Current distribution</p>
+            </div>
+            
+            {isLoading ? (
+              <Skeleton className="h-[220px] w-full rounded-xl" />
+            ) : statusChartData.length > 0 ? (
+              <>
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie
+                      data={statusChartData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={55}
+                      outerRadius={75}
+                      paddingAngle={4}
+                      dataKey="value"
+                      strokeWidth={0}
+                    >
+                      {statusChartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} className="drop-shadow-sm" />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const data = payload[0].payload;
+                          return (
+                            <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg px-3 py-2">
+                              <p className="text-sm font-medium" style={{ color: data.color }}>{data.name}: {data.value}</p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="flex justify-center gap-6 mt-4">
+                  {statusChartData.map((item) => (
+                    <div key={item.name} className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: item.color }} />
+                      <span className="text-sm text-gray-600 dark:text-gray-400">{item.name}</span>
+                      <span className="text-sm font-semibold text-gray-900 dark:text-white">{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="h-[220px] flex flex-col items-center justify-center text-gray-400">
+                <Activity className="h-12 w-12 mb-3 opacity-50" />
+                <p>No bookings yet</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom Section */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Recent Activity */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-shadow duration-300" data-testid="recent-activity">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Clock className="h-5 w-5 text-amber-500" />
+                Recent Activity
+              </h3>
+              <Link href="/admin/bookings">
+                <Button variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950">
+                  View all
+                  <ArrowUpRight className="h-4 w-4 ml-1" />
+                </Button>
+              </Link>
+            </div>
+            
             {isLoading ? (
               <div className="space-y-4">
                 {Array(5).fill(0).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
                 ))}
               </div>
             ) : recentActivity.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {recentActivity.map((activity) => (
-                  <div key={activity.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                    <div className={`p-2 rounded-full ${
-                      activity.type === 'confirmed' ? 'bg-green-100 text-green-600 dark:bg-green-900/30' : 
-                      activity.type === 'cancelled' ? 'bg-red-100 text-red-600 dark:bg-red-900/30' : 
-                      'bg-amber-100 text-amber-600 dark:bg-amber-900/30'
+                  <div 
+                    key={activity.id} 
+                    className="flex items-center gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group"
+                  >
+                    <div className={`p-2.5 rounded-xl shadow-sm ${
+                      activity.type === 'confirmed' ? 'bg-emerald-100 dark:bg-emerald-900/30' : 
+                      activity.type === 'cancelled' ? 'bg-rose-100 dark:bg-rose-900/30' : 
+                      'bg-amber-100 dark:bg-amber-900/30'
                     }`}>
-                      {activity.type === 'confirmed' ? <CheckCircle className="h-4 w-4" /> : 
-                       activity.type === 'cancelled' ? <XCircle className="h-4 w-4" /> : 
-                       <AlertCircle className="h-4 w-4" />}
+                      {activity.type === 'confirmed' ? <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" /> : 
+                       activity.type === 'cancelled' ? <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-400" /> : 
+                       <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />}
                     </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-sm">{activity.message}</p>
-                      <p className="text-xs text-muted-foreground">{activity.date}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-gray-900 dark:text-white truncate">{activity.message}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{activity.date}</p>
                     </div>
-                    <div className="text-sm font-semibold">${activity.amount}</div>
+                    <div className="text-right">
+                      <p className="font-semibold text-gray-900 dark:text-white tabular-nums">${activity.amount.toLocaleString()}</p>
+                      <Badge 
+                        variant="outline" 
+                        className={`text-xs mt-1 ${
+                          activity.type === 'confirmed' ? 'border-emerald-200 text-emerald-700 dark:border-emerald-800 dark:text-emerald-400' : 
+                          activity.type === 'cancelled' ? 'border-rose-200 text-rose-700 dark:border-rose-800 dark:text-rose-400' : 
+                          'border-amber-200 text-amber-700 dark:border-amber-800 dark:text-amber-400'
+                        }`}
+                      >
+                        {activity.type}
+                      </Badge>
+                    </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-center py-4">No recent activity</p>
+              <div className="text-center py-8 text-gray-400">
+                <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>No recent activity</p>
+              </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card data-testid="top-properties">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Star className="h-5 w-5" />
-              Top Performing Properties
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+          {/* Top Properties */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-shadow duration-300" data-testid="top-properties">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Award className="h-5 w-5 text-amber-500" />
+                Top Performers
+              </h3>
+              <Link href="/admin/listings">
+                <Button variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950">
+                  View all
+                  <ArrowUpRight className="h-4 w-4 ml-1" />
+                </Button>
+              </Link>
+            </div>
+            
             {isLoading ? (
               <div className="space-y-4">
                 {Array(5).fill(0).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
                 ))}
               </div>
             ) : topProperties.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {topProperties.map((property, index) => (
-                  <div key={property.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-sm">
-                      {index + 1}
+                  <div 
+                    key={property.id} 
+                    className="flex items-center gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group"
+                  >
+                    <div className={`flex items-center justify-center w-10 h-10 rounded-xl font-bold text-sm shadow-sm ${
+                      index === 0 ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white' :
+                      index === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-400 text-white' :
+                      index === 2 ? 'bg-gradient-to-br from-orange-300 to-orange-400 text-white' :
+                      'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
+                    }`}>
+                      #{index + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{property.title}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{property.bookingCount} bookings</span>
+                      <p className="font-medium text-gray-900 dark:text-white truncate">{property.title}</p>
+                      <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {property.bookingCount} bookings
+                        </span>
                         {Number(property.avgRating) > 0 && (
-                          <>
-                            <span>•</span>
-                            <span className="flex items-center">
-                              <Star className="h-3 w-3 fill-amber-400 text-amber-400 mr-1" />
-                              {property.avgRating}
-                            </span>
-                          </>
+                          <span className="flex items-center gap-1">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            {property.avgRating}
+                          </span>
                         )}
                       </div>
                     </div>
-                    <div className="text-sm font-semibold text-green-600">${property.revenue.toLocaleString()}</div>
+                    <div className="text-right">
+                      <p className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">${property.revenue.toLocaleString()}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">revenue</p>
+                    </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-center py-4">No properties yet</p>
+              <div className="text-center py-8 text-gray-400">
+                <Building className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>No properties yet</p>
+              </div>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card data-testid="stat-confirmed-bookings">
-          <CardContent className="pt-6">
+        {/* Status Cards Row */}
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5" data-testid="stat-confirmed-bookings">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-green-100 text-green-600 dark:bg-green-900/30">
-                <CheckCircle className="h-6 w-6" />
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg shadow-emerald-500/25">
+                <CheckCircle className="h-6 w-6 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats.confirmedBookings}</p>
-                <p className="text-sm text-muted-foreground">Confirmed Bookings</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white tabular-nums">{stats.confirmedBookings}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Confirmed Bookings</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card data-testid="stat-pending-bookings">
-          <CardContent className="pt-6">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5" data-testid="stat-pending-bookings">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/30">
-                <AlertCircle className="h-6 w-6" />
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-lg shadow-amber-500/25">
+                <AlertCircle className="h-6 w-6 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats.pendingBookings}</p>
-                <p className="text-sm text-muted-foreground">Pending Approval</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white tabular-nums">{stats.pendingBookings}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Pending Approval</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card data-testid="stat-cancelled-bookings">
-          <CardContent className="pt-6">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5" data-testid="stat-cancelled-bookings">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-red-100 text-red-600 dark:bg-red-900/30">
-                <XCircle className="h-6 w-6" />
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 shadow-lg shadow-rose-500/25">
+                <XCircle className="h-6 w-6 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats.cancelledBookings}</p>
-                <p className="text-sm text-muted-foreground">Cancelled</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white tabular-nums">{stats.cancelledBookings}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Cancelled</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
